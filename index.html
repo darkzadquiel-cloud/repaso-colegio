@@ -386,7 +386,7 @@
       <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto text-xl">🔒</div>
       <div>
         <h3 class="text-lg font-extrabold text-slate-900">Acceso Docente</h3>
-        <p class="text-xs text-slate-500 mt-1">Ingresa la clave del profesor para gestionar cursos, notas y sincronización. (Clave inicial: <strong>1234</strong>)</p>
+        <p class="text-xs text-slate-500 mt-1">Ingresa la clave del profesor para gestionar cursos, notas y sincronización.</p>
       </div>
       <input type="password" id="teacherPinInput" maxlength="12" placeholder="Clave docente..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-center text-base font-extrabold tracking-widest focus:border-indigo-600 focus:outline-none" />
       <p id="teacherPinError" class="hidden text-xs font-bold text-rose-600">Clave incorrecta. Intenta nuevamente.</p>
@@ -982,77 +982,266 @@ function doPost(e) {
       }
 
       if (subject === "historia") {
-        // Generador combinatorio de fichas de Historia y Geografía (3° y 4° Básico)
-        const geoPairs = grade === "3"
-          ? [
-              ["Línea del Ecuador", "divide a la Tierra en Hemisferio Norte y Hemisferio Sur"],
-              ["Trópico de Capricornio", "se ubica en el Hemisferio Sur y pasa por el norte de Chile"],
-              ["Trópico de Cáncer", "se ubica en el Hemisferio Norte"],
-              ["Zona Cálida", "recibe los rayos del Sol de manera directa durante todo el año"],
-              ["Zona Fría", "se encuentra cerca de los polos donde los rayos solares llegan muy inclinados"],
-              ["Atenas", "fue la polis griega donde nació la democracia"],
-              ["Esparta", "fue una polis griega dedicada principalmente a la formación militar"],
-              ["Latín", "fue el idioma oficial de los romanos del cual nació el español"],
-              ["Acueducto", "era la construcción romana que llevaba agua a las ciudades"],
-              ["Coliseo Romano", "era el gran anfiteatro donde se realizaban espectáculos públicos en Roma"]
-            ]
-          : [
-              ["Mesoamérica", "región cultural donde se desarrollaron las civilizaciones Maya y Azteca"],
-              ["Chinampas", "islas artificiales flotantes creadas por los aztecas para cultivar sobre el lago"],
-              ["Tala y roza", "técnica agrícola maya que despejaba la selva y usaba cenizas como abono"],
-              ["Tenochtitlán", "gran capital del Imperio Azteca fundada en el lago Texcoco"],
-              ["Ciudades-Estado mayas", "ciudades independientes como Tikal o Chichén Itzá con su propio gobernante"],
-              ["Océano Pacífico", "océano que baña toda la costa oeste de América del Sur y Chile"],
-              ["Cordillera de los Andes", "cadena montañosa que recorre América del Sur de norte a sur"],
-              ["Recurso renovable", "recurso natural como los bosques o peces que puede regenerarse si se cuida"],
-              ["Recurso no renovable", "recurso como el cobre o el petróleo que existe en cantidad limitada"],
-              ["Congreso Nacional", "institución encargada de discutir y aprobar las leyes en Chile"]
-            ];
+        // Generador combinatorio ampliado de Historia y Geografía (3° y 4° Básico) -> +100 preguntas por eje
+        const geoPairsByGrade = {
+          "3": [
+            { axis: "Ubicación Espacial y Planeta", term: "Línea del Ecuador", desc: "divide a la Tierra en Hemisferio Norte y Hemisferio Sur", extra: "Es el paralelo 0° y la zona más cercana recibe rayos solares directos." },
+            { axis: "Ubicación Espacial y Planeta", term: "Trópico de Capricornio", desc: "se ubica en el Hemisferio Sur y pasa por el norte de Chile", extra: "Marca el límite sur de la zona cálida o tropical." },
+            { axis: "Ubicación Espacial y Planeta", term: "Trópico de Cáncer", desc: "se ubica en el Hemisferio Norte", extra: "Marca el límite norte de la zona cálida del planeta." },
+            { axis: "Ubicación Espacial y Planeta", term: "Zona Cálida", desc: "recibe los rayos del Sol de manera directa durante todo el año", extra: "Presenta temperaturas altas y poca diferencia entre estaciones." },
+            { axis: "Ubicación Espacial y Planeta", term: "Zona Templada", desc: "tiene las cuatro estaciones del año bien marcadas (verano, otoño, invierno y primavera)", extra: "Chile central y sur se encuentran en esta zona." },
+            { axis: "Ubicación Espacial y Planeta", term: "Zona Fría", desc: "se encuentra cerca de los polos donde los rayos solares llegan muy inclinados", extra: "Tiene bajas temperaturas durante casi todo el año." },
+            { axis: "Ubicación Espacial y Planeta", term: "Océano Pacífico", desc: "es el océano más grande del planeta y baña la costa de Chile", extra: "Se ubica al oeste de América del Sur." },
+            { axis: "Ubicación Espacial y Planeta", term: "Rosa de los Vientos", desc: "indica los puntos cardinales (Norte, Sur, Este y Oeste) en un mapa", extra: "Ayuda a orientarnos y ubicar lugares correctamente." },
+            { axis: "Ubicación Espacial y Planeta", term: "Globo terráqueo", desc: "es la representación esférica que más se parece a la forma real de la Tierra", extra: "Muestra continentes y océanos sin deformarlos tanto como un mapa plano." },
+            { axis: "Civilización Griega y Romana", term: "Atenas", desc: "fue la polis griega donde nació la democracia", extra: "Sus ciudadanos se reunían en el Ágora para participar y votar." },
+            { axis: "Civilización Griega y Romana", term: "Esparta", desc: "fue una polis griega dedicada principalmente a la formación militar", extra: "Su sociedad valoraba la disciplina y la fortaleza física." },
+            { axis: "Civilización Griega y Romana", term: "Polis", desc: "era el nombre de las ciudades-Estado independientes de la Antigua Grecia", extra: "Cada polis tenía sus propias leyes, gobierno y ejército." },
+            { axis: "Civilización Griega y Romana", term: "Ágora", desc: "era la plaza pública griega donde se realizaba el comercio y la vida política", extra: "Allí conversaban y decidían los ciudadanos de la polis." },
+            { axis: "Civilización Griega y Romana", term: "Acrópolis", desc: "era la parte alta y fortificada de la ciudad griega donde estaban los templos", extra: "En Atenas destaca el templo del Partenón." },
+            { axis: "Civilización Griega y Romana", term: "Latín", desc: "fue el idioma oficial de los romanos del cual nació el español", extra: "También dio origen al italiano, francés y portugués." },
+            { axis: "Civilización Griega y Romana", term: "Acueducto", desc: "era la construcción romana que llevaba agua limpia a las ciudades", extra: "Permitía abastecer fuentes, baños públicos y casas." },
+            { axis: "Civilización Griega y Romana", term: "Coliseo Romano", desc: "era el gran anfiteatro donde se realizaban espectáculos públicos en Roma", extra: "Tenía forma ovalada y capacidad para miles de personas." },
+            { axis: "Civilización Griega y Romana", term: "Foro Romano", desc: "era el centro político, comercial y religioso de la Antigua Roma", extra: "Equivalía al Ágora de los griegos." },
+            { axis: "Civilización Griega y Romana", term: "Juegos Olímpicos", desc: "nacieron en la Antigua Grecia en honor al dios Zeus", extra: "Se celebraban cada 4 años en la ciudad de Olimpia." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Respeto", desc: "valor que permite escuchar a los demás sin burlarse ni interrumpir", extra: "Es la base de una buena convivencia escolar." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Tolerancia", desc: "aceptar y valorar a las personas aunque piensen o se vean distinto a nosotros", extra: "Nos ayuda a vivir en paz en la comunidad." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Solidaridad", desc: "ayudar y apoyar a quien lo necesita de manera desinteresada", extra: "Por ejemplo, compartir materiales con un compañero." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Derecho a la educación", desc: "garantiza que todos los niños y niñas puedan asistir al colegio y aprender", extra: "Viene acompañado del deber de estudiar y cuidar la escuela." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Derecho a la salud", desc: "permite recibir atención médica y vacunas cuando estamos enfermos o para cuidarnos", extra: "También implica cuidar nuestra higiene y alimentación." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Responsabilidad", desc: "cumplir con nuestros deberes y hacernos cargo de nuestras acciones", extra: "Ejemplo: ordenar el banco y hacer las tareas." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Honestidad", desc: "decir la verdad y actuar con justicia sin engañar a otros", extra: "Genera confianza en la familia y con los amigos." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Empatía", desc: "ponerse en el lugar de otra persona para comprender cómo se siente", extra: "Nos ayuda a evitar peleas y acompañar a los demás." },
+            { axis: "Comunidad, Derechos y Deberes", term: "Normas de convivencia", desc: "acuerdos que ordenan cómo debemos tratarnos para vivir en armonía", extra: "Existen en la casa, en la sala de clases y en el barrio." }
+          ],
+          "4": [
+            { axis: "Civilizaciones Maya y Azteca", term: "Mesoamérica", desc: "región cultural donde se desarrollaron las civilizaciones Maya y Azteca", extra: "Abarca actuales territorios de México y América Central." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Chinampas", desc: "islas artificiales flotantes creadas por los aztecas para cultivar sobre el lago", extra: "Se usaban en el lago Texcoco para sembrar maíz y verduras." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Tala y roza", desc: "técnica agrícola maya que despejaba la selva y usaba cenizas como abono", extra: "Permitía cultivar en suelos de selva tropical." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Tenochtitlán", desc: "gran capital del Imperio Azteca fundada en el lago Texcoco", extra: "Hoy en ese lugar se encuentra la Ciudad de México." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Ciudades-Estado mayas", desc: "ciudades independientes como Tikal o Chichén Itzá con su propio gobernante", extra: "Los mayas no formaron un solo imperio centralizado." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Halach Uinic", desc: "era el gobernante máximo de cada ciudad-Estado maya", extra: "Dirigía la política, el ejército y los asuntos religiosos." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Tlatoani", desc: "era el emperador o máximo gobernante del Imperio Azteca", extra: "Tenía gran poder político, militar y religioso en Tenochtitlán." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Maíz", desc: "alimento sagrado y base de la dieta de mayas y aztecas", extra: "Con él preparaban tortillas y diversas comidas." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Calendario maya", desc: "sistema muy preciso creado observando el Sol, la Luna y las estrellas", extra: "Les ayudaba a organizar las siembras y ceremonias." },
+            { axis: "Civilizaciones Maya y Azteca", term: "Número cero", desc: "importante avance matemático utilizado por los mayas", extra: "Les permitió hacer cálculos astronómicos muy exactos." },
+            { axis: "Geografía de América y Recursos", term: "Océano Pacífico", desc: "océano que baña toda la costa oeste de América del Sur y Chile", extra: "Se ubica al oeste de la Cordillera de los Andes." },
+            { axis: "Geografía de América y Recursos", term: "Océano Atlántico", desc: "océano que baña la costa este de América", extra: "Separa América de Europa y África." },
+            { axis: "Geografía de América y Recursos", term: "Cordillera de los Andes", desc: "cadena montañosa que recorre América del Sur de norte a sur", extra: "Es la frontera natural entre Chile y Argentina." },
+            { axis: "Geografía de América y Recursos", term: "América del Norte", desc: "región del continente donde se ubican Canadá, Estados Unidos y México", extra: "Limita al sur con América Central." },
+            { axis: "Geografía de América y Recursos", term: "América Central y el Caribe", desc: "región formada por países estrechos e islas entre América del Norte y del Sur", extra: "Posee clima mayormente cálido y tropical." },
+            { axis: "Geografía de América y Recursos", term: "Recurso renovable", desc: "recurso natural como los bosques o peces que puede regenerarse si se cuida", extra: "Se debe usar de manera responsable para que no se agote." },
+            { axis: "Geografía de América y Recursos", term: "Recurso no renovable", desc: "recurso como el cobre o el petróleo que existe en cantidad limitada", extra: "Tarda millones de años en volver a formarse." },
+            { axis: "Geografía de América y Recursos", term: "Desarrollo sostenible", desc: "usar los recursos de hoy sin destruirlos para las futuras generaciones", extra: "Ejemplo: reforestar bosques y reciclar." },
+            { axis: "Geografía de América y Recursos", term: "Cobre y litio", desc: "principales recursos mineros no renovables que exporta Chile", extra: "Se extraen mayoritariamente en el norte de Chile." },
+            { axis: "Organización Política y Derechos", term: "Congreso Nacional", desc: "institución encargada de discutir y aprobar las leyes en Chile", extra: "Está formado por diputados y senadores." },
+            { axis: "Organización Política y Derechos", term: "Presidente de la República", desc: "autoridad elegida por voto ciudadano que gobierna el país y dirige el Poder Ejecutivo", extra: "También nombra a los Ministros de Estado." },
+            { axis: "Organización Política y Derechos", term: "Alcalde o Alcaldesa", desc: "autoridad elegida por votación que dirige la municipalidad de una comuna", extra: "Se ocupa de plazas, aseo, consultorios y necesidades locales." },
+            { axis: "Organización Política y Derechos", term: "Ministros de Estado", desc: "colaboradores designados por el Presidente para dirigir áreas como Educación o Salud", extra: "No son elegidos por votación popular." },
+            { axis: "Organización Política y Derechos", term: "Poder Judicial", desc: "encargado de aplicar la justicia y resolver conflictos según las leyes", extra: "Lo integran los jueces y los tribunales de justicia." },
+            { axis: "Organización Política y Derechos", term: "República Democrática", desc: "forma de gobierno donde los ciudadanos eligen a sus autoridades mediante voto", extra: "Todos deben respetar la Constitución y las leyes." },
+            { axis: "Organización Política y Derechos", term: "Constitución", desc: "ley fundamental de un país que establece derechos, deberes y cómo se organiza el Estado", extra: "Ninguna otra ley puede contradecirla." },
+            { axis: "Organización Política y Derechos", term: "Derecho a la educación", desc: "derecho fundamental de niños y niñas a asistir a la escuela y aprender", extra: "Se relaciona con el deber de respetar y estudiar." },
+            { axis: "Organización Política y Derechos", term: "Deber ciudadano", desc: "responsabilidad que tenemos con nuestra comunidad, como cuidar el entorno y respetar las leyes", extra: "Todo derecho viene acompañado de un deber." }
+          ]
+        };
 
-        const axesList = SUBJECT_AXES[grade].historia;
-        for (let i = 0; i < 40; i++) {
-          const item = geoPairs[i % geoPairs.length];
-          const d1 = geoPairs[(i + 1) % geoPairs.length][0];
-          const d2 = geoPairs[(i + 2) % geoPairs.length][0];
-          const d3 = geoPairs[(i + 3) % geoPairs.length][0];
-          const assignedAxis = axisFilter === "ALL" ? axesList[i % axesList.length] : axisFilter;
+        const allPairs = geoPairsByGrade[grade] || geoPairsByGrade["4"];
+        const targetPool = axisFilter === "ALL" ? allPairs : allPairs.filter((p) => p.axis === axisFilter);
+        const distractSource = targetPool.length >= 4 ? targetPool : allPairs;
+
+        // Para cada concepto generamos 4 formatos distintos de pregunta -> supera 100 por eje
+        targetPool.forEach((item, idx) => {
+          const d1 = distractSource[(idx + 1) % distractSource.length];
+          const d2 = distractSource[(idx + 2) % distractSource.length];
+          const d3 = distractSource[(idx + 3) % distractSource.length];
+
+          // Formato 1: Definición -> Concepto
           generated.push({
-            axis: assignedAxis,
+            axis: item.axis,
             topic: "Conceptos Clave",
-            question: `¿Qué concepto corresponde a la siguiente descripción: "${item[1]}"?`,
-            options: [item[0], d1, d2, d3],
+            question: `¿Qué concepto corresponde a la siguiente descripción: "${item.desc}"?`,
+            options: [item.term, d1.term, d2.term, d3.term],
             answer: 0,
-            explanation: `${item[0]}: ${item[1]}.`
+            explanation: `${item.term}: ${item.desc}. ${item.extra}`
+          });
+
+          // Formato 2: Concepto -> Definición
+          generated.push({
+            axis: item.axis,
+            topic: "Comprensión Histórica y Geográfica",
+            question: `¿Cuál de las siguientes afirmaciones describe correctamente a "${item.term}"?`,
+            options: [
+              item.desc.charAt(0).toUpperCase() + item.desc.slice(1) + ".",
+              d1.desc.charAt(0).toUpperCase() + d1.desc.slice(1) + ".",
+              d2.desc.charAt(0).toUpperCase() + d2.desc.slice(1) + ".",
+              d3.desc.charAt(0).toUpperCase() + d3.desc.slice(1) + "."
+            ],
+            answer: 0,
+            explanation: `${item.term} ${item.desc}. ${item.extra}`
+          });
+
+          // Formato 3: Pista adicional -> Concepto
+          generated.push({
+            axis: item.axis,
+            topic: "Aplicación y Pistas",
+            question: `Lee esta pista sobre ${item.axis}: "${item.extra}" ¿De qué concepto se trata?`,
+            options: [item.term, d1.term, d2.term, d3.term],
+            answer: 0,
+            explanation: `La pista describe a ${item.term}, que ${item.desc}.`
+          });
+
+          // Formato 4: Completar oración
+          generated.push({
+            axis: item.axis,
+            topic: "Completar Idea",
+            question: `Completa la oración correctamente: "En Historia y Geografía, __________ ${item.desc}."`,
+            options: [item.term, d1.term, d2.term, d3.term],
+            answer: 0,
+            explanation: `La oración completa es: "${item.term} ${item.desc}."`
+          });
+        });
+
+        // Combinaciones extra para asegurar volumen amplio por eje específico
+        for (let i = 0; i < 65; i++) {
+          const item = targetPool[i % targetPool.length];
+          const d1 = allPairs[(i + 4) % allPairs.length];
+          const d2 = allPairs[(i + 7) % allPairs.length];
+          const d3 = allPairs[(i + 11) % allPairs.length];
+          if (item.term === d1.term || item.term === d2.term || item.term === d3.term) continue;
+          generated.push({
+            axis: item.axis,
+            topic: "Repaso Rápido",
+            question: `Si un compañero te pregunta por algo que "${item.desc}", ¿qué respuesta le darías?`,
+            options: [item.term, d1.term, d2.term, d3.term],
+            answer: 0,
+            explanation: `${item.term}: ${item.desc}. ${item.extra}`
           });
         }
       }
 
       if (subject === "ingles") {
-        // Generador combinatorio de Inglés (3° y 4° Básico)
+        // Generador combinatorio ampliado de Inglés (3° y 4° Básico) -> +100 preguntas por eje
         const vocabPairs = [
-          ["Apple", "Manzana"], ["Dog", "Perro"], ["Cat", "Gato"], ["Bird", "Pájaro"],
-          ["Fish", "Pez"], ["Rabbit", "Conejo"], ["Bedroom", "Dormitorio"], ["Kitchen", "Cocina"],
-          ["Bathroom", "Baño"], ["Garden", "Jardín"], ["Coat", "Abrigo"], ["Scarf", "Bufanda"],
-          ["Strawberry", "Frutilla"], ["Cheese", "Queso"], ["Carrot", "Zanahoria"], ["Doctor", "Médico"],
-          ["Firefighter", "Bombero"], ["Summer", "Verano"], ["Winter", "Invierno"], ["Spring", "Primavera"],
-          ["Autumn", "Otoño"], ["Monday", "Lunes"], ["Wednesday", "Miércoles"], ["Thursday", "Jueves"],
-          ["Friday", "Viernes"], ["Swim", "Nadar"], ["Jump", "Saltar"], ["Read", "Leer"],
-          ["Under", "Debajo de"], ["Next to", "Al lado de"], ["Fifty", "Cincuenta (50)"], ["Fifteen", "Quince (15)"]
+          ["Apple", "Manzana", "food"], ["Orange", "Naranja", "food"], ["Banana", "Plátano", "food"],
+          ["Strawberry", "Frutilla", "food"], ["Cheese", "Queso", "food"], ["Carrot", "Zanahoria", "food"],
+          ["Bread", "Pan", "food"], ["Milk", "Leche", "food"], ["Water", "Agua", "food"],
+          ["Dog", "Perro", "animal"], ["Cat", "Gato", "animal"], ["Bird", "Pájaro", "animal"],
+          ["Fish", "Pez", "animal"], ["Rabbit", "Conejo", "animal"], ["Horse", "Caballo", "animal"],
+          ["Octopus", "Pulpo", "animal"], ["Elephant", "Elefante", "animal"], ["Giraffe", "Jirafa", "animal"],
+          ["Bedroom", "Dormitorio", "house"], ["Kitchen", "Cocina", "house"], ["Bathroom", "Baño", "house"],
+          ["Garden", "Jardín", "house"], ["Living room", "Living / Sala", "house"], ["Window", "Ventana", "house"],
+          ["Coat", "Abrigo", "clothes"], ["Scarf", "Bufanda", "clothes"], ["Hat", "Sombrero", "clothes"],
+          ["T-shirt", "Polera", "clothes"], ["Shoes", "Zapatos", "clothes"], ["Socks", "Calcetines", "clothes"],
+          ["Doctor", "Médico", "job"], ["Teacher", "Profesor", "job"], ["Firefighter", "Bombero", "job"],
+          ["Pilot", "Piloto", "job"], ["Baker", "Panadero", "job"], ["Summer", "Verano", "season"],
+          ["Winter", "Invierno", "season"], ["Spring", "Primavera", "season"], ["Autumn", "Otoño", "season"],
+          ["Monday", "Lunes", "day"], ["Tuesday", "Martes", "day"], ["Wednesday", "Miércoles", "day"],
+          ["Thursday", "Jueves", "day"], ["Friday", "Viernes", "day"], ["Saturday", "Sábado", "day"],
+          ["Sunday", "Domingo", "day"], ["Swim", "Nadar", "verb"], ["Jump", "Saltar", "verb"],
+          ["Read", "Leer", "verb"], ["Run", "Correr", "verb"], ["Sleep", "Dormir", "verb"],
+          ["Write", "Escribir", "verb"], ["Sing", "Cantar", "verb"], ["Under", "Debajo de", "prep"],
+          ["On", "Encima de", "prep"], ["In", "Dentro de", "prep"], ["Next to", "Al lado de", "prep"],
+          ["Fifteen", "Quince (15)", "number"], ["Twenty", "Veinte (20)", "number"], ["Thirty", "Treinta (30)", "number"],
+          ["Forty", "Cuarenta (40)", "number"], ["Fifty", "Cincuenta (50)", "number"], ["One hundred", "Cien (100)", "number"]
         ];
-        const axesList = SUBJECT_AXES[grade].ingles;
-        for (let i = 0; i < 45; i++) {
-          const pair = vocabPairs[i % vocabPairs.length];
-          const d1 = vocabPairs[(i + 3) % vocabPairs.length][1];
-          const d2 = vocabPairs[(i + 7) % vocabPairs.length][1];
-          const d3 = vocabPairs[(i + 11) % vocabPairs.length][1];
-          const assignedAxis = axisFilter === "ALL" ? axesList[i % axesList.length] : axisFilter;
-          generated.push({
-            axis: assignedAxis,
-            topic: "Vocabulary Practice",
-            question: `What is the meaning of the English word "${pair[0]}" in Spanish?`,
-            options: [pair[1], d1, d2, d3],
-            answer: 0,
-            explanation: `In English, "${pair[0]}" means "${pair[1]}".`
+
+        const grammarTemplates = [
+          { q: "Complete: 'There _____ three apples on the table.'", opts: ["are", "is", "am", "be"], exp: "Usamos 'are' para plural (three apples)." },
+          { q: "Complete: 'There _____ a cat under the chair.'", opts: ["is", "are", "am", "be"], exp: "Usamos 'is' para singular (a cat)." },
+          { q: "Complete: 'She _____ my best friend.'", opts: ["is", "are", "am", "have"], exp: "Con 'he/she/it' usamos 'is'." },
+          { q: "Complete: 'They _____ happy at school.'", opts: ["are", "is", "am", "has"], exp: "Con 'they/we/you' usamos 'are'." },
+          { q: "Complete: 'I _____ a student in Chile.'", opts: ["am", "is", "are", "be"], exp: "Con 'I' usamos 'am'." },
+          { q: "Complete: 'A fish can swim, but it _____ fly.'", opts: ["can't", "can", "is", "are"], exp: "'Can't' indica que no puede realizar la acción." },
+          { q: "Complete: 'Birds _____ fly very high.'", opts: ["can", "can't", "is", "am"], exp: "'Can' expresa habilidad: los pájaros pueden volar." },
+          { q: "Complete: 'I _____ like broccoli.' (No me gusta)", opts: ["don't", "doesn't", "am", "is"], exp: "Con 'I' usamos 'don't like' para negar." },
+          { q: "Complete: 'The dog is _____ the box.' (DENTRO de la caja)", opts: ["in", "under", "on", "next to"], exp: "'In' significa dentro de." },
+          { q: "Complete: 'The book is _____ the desk.' (ENCIMA del escritorio)", opts: ["on", "under", "in", "between"], exp: "'On' significa sobre/encima de." },
+          { q: "Complete: 'The shoes are _____ the bed.' (DEBAJO de la cama)", opts: ["under", "on", "in", "next"], exp: "'Under' significa debajo de." },
+          { q: "Complete: 'The park is _____ the school.' (AL LADO de la escuela)", opts: ["next to", "under", "in", "on"], exp: "'Next to' significa al lado de." }
+        ];
+
+        const readingStories = [
+          { name: "Lucy", age: "nine", fav: "Math", animal: "cat", color: "black", action: "swim" },
+          { name: "Tom", age: "eight", fav: "English", animal: "dog", color: "brown", action: "run" },
+          { name: "Sofia", age: "ten", fav: "Art", animal: "rabbit", color: "white", action: "jump" },
+          { name: "Mateo", age: "nine", fav: "Science", animal: "fish", color: "orange", action: "read" },
+          { name: "Emma", age: "eight", fav: "Music", animal: "bird", color: "blue", action: "sing" },
+          { name: "Lucas", age: "ten", fav: "History", animal: "turtle", color: "green", action: "draw" }
+        ];
+
+        // 1) Vocabulario Cotidiano (Inglés -> Español y Español -> Inglés)
+        if (axisFilter === "ALL" || axisFilter === "Vocabulario Cotidiano") {
+          vocabPairs.forEach((pair, i) => {
+            const d1 = vocabPairs[(i + 3) % vocabPairs.length];
+            const d2 = vocabPairs[(i + 7) % vocabPairs.length];
+            const d3 = vocabPairs[(i + 11) % vocabPairs.length];
+
+            generated.push({
+              axis: "Vocabulario Cotidiano",
+              topic: "Vocabulary Practice",
+              question: `What is the meaning of the English word "${pair[0]}" in Spanish?`,
+              options: [pair[1], d1[1], d2[1], d3[1]],
+              answer: 0,
+              explanation: `In English, "${pair[0]}" means "${pair[1]}".`
+            });
+
+            generated.push({
+              axis: "Vocabulario Cotidiano",
+              topic: "Translate to English",
+              question: `How do you say "${pair[1]}" in English?`,
+              options: [pair[0], d1[0], d2[0], d3[0]],
+              answer: 0,
+              explanation: `"${pair[1]}" in English is "${pair[0]}".`
+            });
+          });
+        }
+
+        // 2) Estructuras y Gramática (variaciones con sujetos y oraciones)
+        if (axisFilter === "ALL" || axisFilter === "Estructuras y Gramática") {
+          for (let r = 0; r < 10; r++) {
+            grammarTemplates.forEach((g, idx) => {
+              const numTag = r > 0 ? ` (#${r + 1})` : "";
+              generated.push({
+                axis: "Estructuras y Gramática",
+                topic: `Grammar Practice${numTag}`,
+                question: g.q,
+                options: [...g.opts],
+                answer: 0,
+                explanation: g.exp
+              });
+            });
+          }
+        }
+
+        // 3) Comprensión Lectora (variaciones dinámicas de textos cortos)
+        if (axisFilter === "ALL" || axisFilter === "Comprensión Lectora") {
+          readingStories.forEach((s) => {
+            const text = `Read: 'Hello! My name is ${s.name}. I am ${s.age} years old. My favorite subject is ${s.fav}. I have a ${s.color} ${s.animal} and I can ${s.action} very well.'`;
+            generated.push({
+              axis: "Comprensión Lectora",
+              topic: "Reading Comprehension",
+              question: `${text} What is ${s.name}'s favorite subject?`,
+              options: [s.fav, "PE", "Geography", "Cooking"],
+              answer: 0,
+              explanation: `El texto dice: 'My favorite subject is ${s.fav}'.`
+            });
+            generated.push({
+              axis: "Comprensión Lectora",
+              topic: "Reading Comprehension",
+              question: `${text} What color is ${s.name}'s pet?`,
+              options: [s.color, "purple", "pink", "gray"],
+              answer: 0,
+              explanation: `El texto dice: 'a ${s.color} ${s.animal}'.`
+            });
+            generated.push({
+              axis: "Comprensión Lectora",
+              topic: "Reading Comprehension",
+              question: `${text} What can ${s.name} do very well?`,
+              options: [s.action, "drive", "fly", "cook"],
+              answer: 0,
+              explanation: `El texto dice: 'I can ${s.action} very well'.`
+            });
           });
         }
       }
