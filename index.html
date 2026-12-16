@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repaso 3° y 4° Básico — Aula y Casa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F6FB;
+      color: #1E293B;
+    }
+    .soft-card {
+      background: #FFFFFF;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(15, 23, 42, 0.03);
+    }
+    .subject-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .subject-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -6px rgba(79, 70, 229, 0.12);
+    }
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Barra Superior -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Repaso Escolar • 3° y 4° Básico</h1>
+          <p class="text-xs text-slate-500 font-medium">Currículum Chile • Ejes, SIMCE y Aula</p>
+        </div>
+      </div>
+
+      <!-- Identificador de Alumno Activo + Botones Profe y Descarga -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btnOpenStudentPicker" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-bold transition-colors">
+          <span class="text-indigo-600">👤</span>
+          <span id="headerActiveStudentLabel">Sin alumno seleccionado</span>
+          <span class="text-[11px] font-extrabold text-indigo-600 underline ml-1">Elegir</span>
+        </button>
+
+        <button type="button" id="btnTeacherMode" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition-colors flex items-center gap-1.5 shadow-sm">
+          <span>👩‍🏫</span>
+          <span>Cursos / Profe</span>
+        </button>
+
+        <button type="button" onclick="downloadOfflineHtmlApp()" title="Guardar archivo HTML en este dispositivo" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition-colors flex items-center gap-1.5 shadow-sm">
+          <span>⬇️</span>
+          <span>Descargar</span>
+        </button>
+
+        <span id="connectionStatus" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Listo sin internet</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ================= VISTA 1: INICIO Y SELECCIÓN ================= -->
+    <section id="viewHome" class="space-y-6 fade-in">
+
+      <!-- Tarjeta de Estudiante en Sesión y Selector de Nivel (3° o 4° Básico) -->
+      <div class="soft-card p-5 sm:p-6 border border-indigo-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="studentAvatarInitial" class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-black text-xl flex items-center justify-center flex-shrink-0">
+            ?
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Estudiante en sesión:</span>
+              <span id="bannerCourseTag" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700">Sin curso</span>
+            </div>
+            <h2 id="bannerStudentGreeting" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+              ¡Hola! Selecciona tu nombre
+            </h2>
+            <button type="button" onclick="openStudentPickerModal()" class="mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold border border-indigo-200 transition-colors">
+              <span>🔍</span>
+              <span>Buscar mi nombre en la lista</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Selector de Nivel (3° Básico o 4° Básico) -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+          <span class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1.5">Nivel de contenido:</span>
+          <div class="inline-flex rounded-xl bg-slate-200/70 p-1">
+            <button type="button" id="btnGrade3" onclick="setGradeLevel(3)" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600">
+              3° Básico
+            </button>
+            <button type="button" id="btnGrade4" onclick="setGradeLevel(4)" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm">
+              4° Básico (Paso a 5°)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 1: Asignatura y Eje Temático -->
+      <div class="soft-card p-6 sm:p-7 border border-slate-100 space-y-5">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">1. Elige la asignatura y el eje temático</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Puedes practicar todos los ejes mezclados, enfocarte en un <strong>eje específico</strong> (ej. Geometría o Fracciones) o rendir un <strong>Ensayo tipo SIMCE</strong> con apoyo visual.
+          </p>
+        </div>
+
+        <!-- Grid 3 Asignaturas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Historia -->
+          <button type="button" id="card-historia" onclick="handleSubjectSelection('historia')" class="subject-card text-left p-5 rounded-3xl border-2 border-amber-200 bg-amber-50/30 hover:bg-amber-50/60 focus:outline-none relative">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="check-badge w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-black">✓</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Historia y Geografía</h4>
+            <p id="desc-historia" class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Mayas y Aztecas, mapas de América, recursos naturales y autoridades de Chile.
+            </p>
+            <div class="mt-3 pt-2.5 border-t border-amber-200/60 flex items-center justify-between text-[11px] font-bold text-amber-800">
+              <span class="grade-label">Nivel 4° Básico</span>
+              <span>3 ejes temáticos</span>
+            </div>
+          </button>
+
+          <!-- Matemática -->
+          <button type="button" id="card-matematica" onclick="handleSubjectSelection('matematica')" class="subject-card text-left p-5 rounded-3xl border-2 border-slate-200 bg-white hover:border-sky-300 focus:outline-none relative">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <span class="check-badge hidden w-6 h-6 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs font-black">✓</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Matemática</h4>
+            <p id="desc-matematica" class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Números hasta 10.000, fracciones pictóricas, rectas numéricas, geometría, área y gráficos.
+            </p>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-sky-700">
+              <span>Con apoyo visual</span>
+              <span>4 ejes SIMCE</span>
+            </div>
+          </button>
+
+          <!-- Inglés -->
+          <button type="button" id="card-ingles" onclick="handleSubjectSelection('ingles')" class="subject-card text-left p-5 rounded-3xl border-2 border-slate-200 bg-white hover:border-emerald-300 focus:outline-none relative">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                </svg>
+              </div>
+              <span class="check-badge hidden w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-black">✓</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">Inglés</h4>
+            <p id="desc-ingles" class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Vocabulario cotidiano, animales, casa, ropa, preposiciones, There is/are y Can/Can't.
+            </p>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-emerald-700">
+              <span class="grade-label">Nivel 4° Básico</span>
+              <span>3 ejes temáticos</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Selector de Eje Temático Dinámico -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Eje temático de la asignatura:</span>
+            <span id="axisHelperHint" class="text-xs font-medium text-indigo-600">Todos los ejes combinados</span>
+          </div>
+          <div id="axisPillsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Botones de Inicio: Normal (15 preguntas) o Ensayo Tipo SIMCE (20 preguntas por eje) -->
+        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            <p class="font-bold text-slate-700" id="readyToStartSummary">Listo para practicar Historia y Geografía (4° Básico)</p>
+            <p>Evaluación escala chilena 1.0 a 7.0 con explicación en cada respuesta.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" onclick="startQuiz('simce')" class="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+              <span>🎯</span>
+              <span>Ensayo Tipo SIMCE (20 preg.)</span>
+            </button>
+            <button type="button" onclick="startQuiz('normal')" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-indigo-200 transition-colors flex items-center justify-center gap-2">
+              <span>▶️</span>
+              <span>Comenzar (15 preg.)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Lector de Libros PDF Offline -->
+      <div class="soft-card p-6 sm:p-7 border border-slate-100 space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+              100% Offline • Sin subir archivos a internet
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-900">2. Estudiar desde un Libro PDF del Curso</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Carga un texto escolar del Mineduc o guía en PDF, elige las páginas de la unidad y genera un resumen + 20 preguntas.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Archivo PDF del libro o guía:</label>
+            <input type="file" id="pdfFileInput" accept="application/pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Desde pág.</label>
+            <input type="number" id="pdfPageStart" value="1" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Hasta pág.</label>
+            <input type="number" id="pdfPageEnd" value="12" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" id="btnAnalyzePdf" onclick="analyzeSelectedPdf()" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold transition-colors">
+              Resumir PDF
+            </button>
+          </div>
+        </div>
+
+        <div id="pdfStatusBox" class="hidden text-xs font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5"></div>
+
+        <!-- Resultado del Resumen PDF -->
+        <div id="pdfSummaryResult" class="hidden bg-white rounded-2xl p-5 border-2 border-purple-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-sm font-extrabold text-purple-900">Resumen automático de las páginas seleccionadas:</h4>
+            <span id="pdfKeywordsBadge" class="text-[11px] font-bold text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <ul id="pdfSummaryBullets" class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700"></ul>
+          <div class="pt-2 flex justify-end">
+            <button type="button" onclick="startPdfQuiz()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors">
+              Generar Cuestionario de 20 Preguntas del PDF →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historial de Notas del Alumno -->
+      <div id="historyCard" class="soft-card p-6 border border-slate-100 hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 id="historyCardTitle" class="text-base font-extrabold text-slate-900">Historial de evaluaciones</h3>
+            <p class="text-xs text-slate-500">Notas guardadas en este dispositivo</p>
+          </div>
+        </div>
+        <div id="historyList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA 2: CUESTIONARIO ACTIVO ================= -->
+    <section id="viewQuiz" class="hidden space-y-5 fade-in">
+      <!-- Barra superior de progreso -->
+      <div class="soft-card p-4 sm:p-5 border border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="quizBadgeSubject" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">Asignatura</span>
+            <span id="quizBadgeAxis" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Eje</span>
+            <span id="quizBadgeStudent" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Alumno</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quizCounterText" class="text-xs sm:text-sm font-extrabold text-slate-700">Pregunta 1 de 15</span>
+            <button type="button" onclick="confirmQuitQuiz()" class="text-xs font-bold text-rose-600 hover:underline">Salir</button>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quizProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 6%"></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Pregunta + Apoyo Visual SVG -->
+      <div class="soft-card p-6 sm:p-8 border border-slate-100 space-y-6">
+        <div>
+          <span id="quizTopicLabel" class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Unidad</span>
+          <h2 id="quizQuestionText" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1.5 leading-snug">
+            Enunciado de la pregunta
+          </h2>
+        </div>
+
+        <!-- Contenedor Visual / Pictórico (SVG generado dinámicamente) -->
+        <div id="quizVisualContainer" class="hidden bg-slate-50 rounded-2xl p-4 border border-slate-200/90 flex justify-center items-center overflow-x-auto"></div>
+
+        <!-- Alternativas A, B, C, D -->
+        <div id="quizOptionsContainer" class="space-y-3"></div>
+
+        <!-- Botones Anterior / Siguiente -->
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button type="button" id="btnPrevQuestion" onclick="goPrevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm disabled:opacity-40">
+            ← Anterior
+          </button>
+          <button type="button" id="btnNextQuestion" onclick="goNextQuestion()" disabled class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-colors">
+            Siguiente →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA 3: RESULTADOS Y RETROALIMENTACIÓN ================= -->
+    <section id="viewResults" class="hidden space-y-6 fade-in">
+      <!-- Resumen de Nota Chilena 1.0 a 7.0 -->
+      <div class="soft-card p-6 sm:p-8 border border-indigo-100 text-center space-y-5">
+        <span id="resultHeaderSubtitle" class="inline-block px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider">
+          Evaluación Finalizada
+        </span>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10">
+          <div id="resultGradeCircle" class="w-32 h-32 rounded-full border-8 border-emerald-200 bg-emerald-50 flex flex-col items-center justify-center">
+            <span class="text-[11px] font-extrabold uppercase text-slate-500">Nota Final</span>
+            <span id="resultGradeValue" class="text-4xl font-black text-emerald-600 mt-0.5">7.0</span>
+          </div>
+
+          <div class="text-center sm:text-left max-w-md space-y-2">
+            <h2 id="resultHeadline" class="text-2xl font-extrabold text-slate-900">¡Excelente trabajo!</h2>
+            <p id="resultDescription" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold">
+              <span class="text-emerald-700">Buenas: <span id="resultCorrectCount">0</span></span>
+              <span class="text-slate-300">|</span>
+              <span class="text-rose-600">Malas: <span id="resultWrongCount">0</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desglose por Eje Temático -->
+        <div id="resultAxisBreakdown" class="text-left bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2"></div>
+
+        <!-- Botones de Acción y Reporte al Profesor / Apoderado -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" onclick="sendReportByEmail()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+            <span>✉️</span>
+            <span>Enviar Reporte por Correo</span>
+          </button>
+          <button type="button" onclick="copyReportToClipboard()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5">
+            <span>📋</span>
+            <span>Copiar Resumen</span>
+          </button>
+          <button type="button" onclick="retrySameQuiz()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            Repetir con nuevas preguntas
+          </button>
+          <button type="button" onclick="switchView('viewHome')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            Volver al inicio
+          </button>
+        </div>
+      </div>
+
+      <!-- Revisión detallada con explicación de errores -->
+      <div class="soft-card p-6 sm:p-7 border border-slate-100 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Retroalimentación y Corrección</h3>
+            <p class="text-xs text-slate-500">Revisa por qué cada alternativa es la correcta.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button type="button" id="btnFilterWrong" onclick="updateFilterButtons('wrong')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm">
+              Solo incorrectas (<span id="badgeWrongFilterCount">0</span>)
+            </button>
+            <button type="button" id="btnFilterAll" onclick="updateFilterButtons('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600">
+              Todas (<span id="badgeAllFilterCount">15</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="reviewCardsContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MODAL 1: SELECTOR DE ALUMNO EN LISTA ================= -->
+  <div id="studentPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">¿Quién va a repasar hoy?</h3>
+          <p class="text-xs text-slate-500">Elige tu curso y busca tu nombre en la lista.</p>
+        </div>
+        <button type="button" onclick="closeStudentPickerModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <select id="pickerCourseSelect" onchange="renderStudentPickerList()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-extrabold text-slate-800 bg-slate-50"></select>
+        <input type="text" id="pickerSearchInput" oninput="renderStudentPickerList()" placeholder="Escribir mi nombre..." class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800" />
+      </div>
+
+      <div id="pickerStudentsList" class="max-h-64 overflow-y-auto space-y-2 pr-1"></div>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>¿No aparece tu curso? Pídele al profe agregarlo.</span>
+        <button type="button" onclick="closeStudentPickerModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: ACCESO CLAVE DOCENTE ================= -->
+  <div id="teacherPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4 fade-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto text-xl">🔒</div>
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900">Acceso Docente</h3>
+        <p class="text-xs text-slate-500 mt-1">Ingresa la clave del profesor para gestionar cursos, notas y sincronización. (Clave inicial: <strong>1234</strong>)</p>
+      </div>
+      <input type="password" id="teacherPinInput" maxlength="12" placeholder="Clave docente..." class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 text-center text-base font-extrabold tracking-widest focus:border-indigo-600 focus:outline-none" />
+      <p id="teacherPinError" class="hidden text-xs font-bold text-rose-600">Clave incorrecta. Intenta nuevamente.</p>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeTeacherPinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="verifyTeacherPin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: PANEL CURSOS / PROFE ================= -->
+  <div id="teacherManagerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 space-y-6 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Panel de Administración Docente</span>
+          <h3 class="text-xl font-extrabold text-slate-900">Cursos, Alumnos, Drive y Extensión</h3>
+        </div>
+        <button type="button" onclick="closeTeacherManager()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold">Cerrar ✕</button>
+      </div>
+
+      <!-- 1. Crear Cursos y Alumnos -->
+      <div class="space-y-3">
+        <h4 class="text-sm font-extrabold text-slate-800">1. Cursos y Listado de Alumnos</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <input type="text" id="newCourseNameInput" placeholder="Nombre curso (ej. 3°A, 4°B)" class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" />
+          <select id="newCourseGradeSelect" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+            <option value="3">Nivel 3° Básico</option>
+            <option value="4" selected>Nivel 4° Básico</option>
+          </select>
+          <button type="button" onclick="createNewCourse()" class="sm:col-span-3 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            + Crear Curso
+          </button>
+        </div>
+
+        <div id="teacherCoursesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- Importar / Exportar Listas -->
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="exportCoursesBackup()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            ⬇️ Guardar respaldo listas (.json)
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+            ⬆️ Cargar listas (.json / .csv)
+            <input type="file" accept=".json,.csv,.txt" onchange="importCoursesBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. Sábana de Evaluaciones del Curso -->
+      <div class="space-y-3 pt-3 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-800">2. Registro de Evaluaciones del Curso (Local)</h4>
+            <p id="teacherClassStatsSummary" class="text-xs text-slate-500">0 evaluaciones registradas</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="teacherFilterStudentSelect" onchange="renderTeacherEvaluationsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+              <option value="ALL">Todos los alumnos</option>
+            </select>
+            <button type="button" onclick="exportClassEvaluationsCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              Exportar Excel (.csv)
+            </button>
+          </div>
+        </div>
+        <div id="teacherClassEvaluationsList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 3. Sincronización Online con Google Sheets / Drive -->
+      <div class="space-y-3 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-800">3. Excel Centralizado en Google Drive (Para los 30 alumnos)</h4>
+            <p class="text-xs text-slate-500">Conecta una Hoja de Cálculo de Google para recibir notas y compartir listas en tiempo real.</p>
+          </div>
+          <button type="button" onclick="toggleAppsScriptGuide()" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-extrabold">
+            Ver guía rápida (2 min)
+          </button>
+        </div>
+
+        <div id="appsScriptGuideBox" class="hidden bg-slate-900 text-slate-100 p-4 rounded-2xl text-xs space-y-2">
+          <p class="font-bold text-amber-300">Pasos en tu Google Drive:</p>
+          <ol class="list-decimal pl-4 space-y-1 text-slate-300">
+            <li>Crea una Hoja de Cálculo en Google Drive y abre <strong>Extensiones → Apps Script</strong>.</li>
+            <li>Borra todo y pega el código puente (puedes copiarlo con el botón de abajo), luego presiona <strong>Implementar → Nueva implementación → Aplicación web (Acceso: Cualquier usuario)</strong>.</li>
+            <li>Pega aquí abajo la URL generada y listo.</li>
+          </ol>
+          <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+            📋 Copiar código para Google Apps Script
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="cloudSyncUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+          <button type="button" onclick="saveCloudSyncUrl()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">
+            Guardar URL Drive
+          </button>
+          <button type="button" onclick="pullCoursesFromCloud(true)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            Sincronizar ahora
+          </button>
+        </div>
+        <p id="cloudSyncStatusLabel" class="text-[11px] font-semibold text-slate-500">Estado: Modo local (sin URL conectada).</p>
+      </div>
+
+      <!-- 4. Extensión Docente: Banco de Preguntas Personalizado -->
+      <div class="space-y-3 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-800">4. Extensión Docente: Agregar Preguntas Extra</h4>
+            <p class="text-xs text-slate-500">Amplía el banco oficial creando preguntas propias o importando desde Excel/JSON.</p>
+          </div>
+          <span id="customBankCountBadge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold">0 preguntas extra</span>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="customQGrade" onchange="updateCustomQAxisOptions()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="3">3° Básico</option>
+              <option value="4" selected>4° Básico</option>
+            </select>
+            <select id="customQSubject" onchange="updateCustomQAxisOptions()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="historia">Historia y Geografía</option>
+              <option value="matematica">Matemática</option>
+              <option value="ingles">Inglés</option>
+            </select>
+            <select id="customQAxis" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="customQTopic" placeholder="Tema (ej. Fracciones)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            <input type="text" id="customQText" placeholder="Enunciado de la pregunta..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="customQOptCorrect" placeholder="Alternativa CORRECTA" class="px-3 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50/40 text-xs font-bold" />
+            <input type="text" id="customQOptWrong1" placeholder="Incorrecta 1" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            <input type="text" id="customQOptWrong2" placeholder="Incorrecta 2" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            <input type="text" id="customQOptWrong3" placeholder="Incorrecta 3" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="customQExplanation" placeholder="Explicación pedagógica de la respuesta..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold" />
+            <button type="button" onclick="addCustomQuestionFromTeacher()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold whitespace-nowrap">
+              + Guardar Pregunta
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportCustomQuestionsJson()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold">
+                Descargar Extensión (.json)
+              </button>
+              <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">
+                Cargar Extensión (.json/.csv)
+                <input type="file" accept=".json,.csv,.txt" onchange="importCustomQuestionsFile(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div id="teacherCustomQuestionsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- 5. Cambiar Clave Docente -->
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-600">Cambiar clave de acceso docente:</span>
+        <div class="flex gap-2">
+          <input type="password" id="newTeacherPinInput" maxlength="12" placeholder="Nueva clave..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold" />
+          <button type="button" onclick="changeTeacherPin()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold">Actualizar Clave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 4: MENSAJES / ALERTAS AMIGABLES ================= -->
+  <div id="genericMessageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 fade-in">
+      <h4 id="msgModalTitle" class="text-lg font-extrabold text-slate-900">Aviso</h4>
+      <p id="msgModalBody" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="msgModalActions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE STORAGE Y EJES TEMÁTICOS (3° Y 4° BÁSICO CHILE)
+    // =========================================================================
+    const STORAGE_KEY_COURSES = "repaso_escolar_courses_v2";
+    const STORAGE_KEY_ACTIVE_STUDENT = "repaso_escolar_active_student_v2";
+    const STORAGE_KEY_HISTORY = "repaso_escolar_history_v2";
+    const STORAGE_KEY_PIN = "repaso_escolar_teacher_pin_v2";
+    const STORAGE_KEY_CLOUD_URL = "repaso_escolar_cloud_url_v2";
+    const STORAGE_KEY_PENDING_SYNC = "repaso_escolar_pending_sync_v2";
+    const STORAGE_KEY_CUSTOM_QUESTIONS = "repaso_escolar_custom_questions_v2";
+
+    const SUBJECT_NAMES = {
+      historia: "Historia y Geografía",
+      matematica: "Matemática",
+      ingles: "Inglés",
+      pdf: "Libro PDF del Curso"
+    };
+
+    const SUBJECT_AXES = {
+      3: {
+        historia: ["Ubicación Espacial y Planeta", "Grecia y Roma Antigua", "Deberes y Comunidad"],
+        matematica: ["Números y Operaciones", "Geometría", "Medición", "Datos y Probabilidades"],
+        ingles: ["Vocabulario Cotidiano", "Estructuras y Gramática", "Comprensión Lectora"]
+      },
+      4: {
+        historia: ["Civilizaciones Maya y Azteca", "Geografía y Recursos de América", "Organización Política y Derechos"],
+        matematica: ["Números y Operaciones", "Geometría", "Medición", "Datos y Probabilidades"],
+        ingles: ["Vocabulario Cotidiano", "Estructuras y Gramática", "Comprensión Lectora"]
+      }
+    };
+
+    // =========================================================================
+    // BANCO BASE DE PREGUNTAS POR NIVEL, ASIGNATURA Y EJE (3° Y 4° BÁSICO)
+    // =========================================================================
+    const QUESTION_BANK = {
+      3: {
+        historia: [
+          {
+            axis: "Ubicación Espacial y Planeta",
+            topic: "Líneas de Referencia",
+            question: "¿Cómo se llama la línea imaginaria que divide a la Tierra en Hemisferio Norte y Hemisferio Sur?",
+            options: ["Línea del Ecuador", "Círculo Polar Ártico", "Trópico de Cáncer", "Meridiano Cero"],
+            correctIndex: 0,
+            explanation: "La Línea del Ecuador rodea la parte más ancha de la Tierra y la divide en Hemisferio Norte y Hemisferio Sur."
+          },
+          {
+            axis: "Ubicación Espacial y Planeta",
+            topic: "Zonas Climáticas",
+            question: "¿Por qué la zona cercana a la Línea del Ecuador es la más calurosa del planeta?",
+            options: [
+              "Porque los rayos del Sol llegan de manera directa todo el año",
+              "Porque está cubierta de hielo y nieve",
+              "Porque allí nunca llueve ni hay nubes",
+              "Porque está muy lejos del Sol"
+            ],
+            correctIndex: 0,
+            explanation: "En la zona cálida o tropical, los rayos solares llegan perpendiculares (directos), generando altas temperaturas durante todo el año."
+          },
+          {
+            axis: "Ubicación Espacial y Planeta",
+            topic: "Continentes y Océanos",
+            question: "¿En qué continente se encuentra ubicado Chile?",
+            options: ["América (América del Sur)", "Europa", "Asia", "Oceanía"],
+            correctIndex: 0,
+            explanation: "Chile está en el extremo suroeste de América del Sur, junto a la Cordillera de los Andes y el Océano Pacífico."
+          },
+          {
+            axis: "Grecia y Roma Antigua",
+            topic: "Antigua Grecia",
+            question: "¿Qué importante forma de gobierno nació en la ciudad griega de Atenas?",
+            options: ["La democracia (participación de los ciudadanos)", "El imperio ferroviario", "La monarquía espacial", "Los presidentes digitales"],
+            correctIndex: 0,
+            explanation: "En Atenas nació la democracia, palabra griega que significa 'gobierno del pueblo', donde los ciudadanos se reunían a votar las leyes."
+          },
+          {
+            axis: "Grecia y Roma Antigua",
+            topic: "Antigua Grecia",
+            question: "¿Cómo llamaban los antiguos griegos a sus ciudades independientes?",
+            options: ["Polis", "Chinampas", "Aldeas polares", "Comunas"],
+            correctIndex: 0,
+            explanation: "Debido a las montañas e islas de Grecia, cada ciudad era independiente y se llamaba 'Polis' (como Atenas o Esparta)."
+          },
+          {
+            axis: "Grecia y Roma Antigua",
+            topic: "Antigua Roma",
+            question: "¿Qué idioma hablaban los antiguos romanos, del cual nació nuestro idioma español?",
+            options: ["Latín", "Inglés", "Alemán", "Japonés"],
+            correctIndex: 0,
+            explanation: "Los romanos hablaban latín. Con el paso de los siglos, el latín dio origen al español, italiano, francés y portugués."
+          },
+          {
+            axis: "Grecia y Roma Antigua",
+            topic: "Vida Cotidiana en Roma",
+            question: "¿Qué construcción romana servía para llevar agua limpia desde las montañas hasta las ciudades?",
+            options: ["Acueductos", "Pirámides", "Submarinos", "Rascacielos"],
+            correctIndex: 0,
+            explanation: "Los ingenieros romanos construyeron grandes puentes con arcos llamados acueductos para transportar agua fresca a las ciudades."
+          },
+          {
+            axis: "Deberes y Comunidad",
+            topic: "Derechos y Responsabilidades",
+            question: "Si todos los niños tienen derecho a jugar en la plaza del barrio, ¿qué deber tenemos todos?",
+            options: [
+              "Cuidar los juegos y botar la basura en los basureros",
+              "Romper los columpios para que nadie más los use",
+              "Dejar envases tirados en el pasto",
+              "Rayar las bancas con plumón"
+            ],
+            correctIndex: 0,
+            explanation: "Nuestros derechos van unidos a responsabilidades: cuidar los espacios públicos permite que todos los vecinos los disfruten."
+          }
+        ],
+        matematica: [
+          {
+            axis: "Números y Operaciones",
+            topic: "Valor Posicional hasta 1.000",
+            question: "En el número 845, ¿cuántas unidades representa el dígito 8?",
+            options: ["800 unidades", "80 unidades", "8 unidades", "8.000 unidades"],
+            correctIndex: 0,
+            explanation: "El 8 ocupa el lugar de las centenas (8 C), lo que equivale a 800 unidades."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Recta Numérica",
+            visualType: "numberLine",
+            visualData: { start: 300, end: 400, step: 20, target: 360 },
+            question: "Observa la recta numérica. ¿Qué número va exactamente en el punto destacado con estrella?",
+            options: ["360", "350", "380", "320"],
+            correctIndex: 0,
+            explanation: "La recta avanza de 20 en 20: 300, 320, 340, 360, 380, 400. El punto marcado está en 360."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Multiplicación",
+            question: "Hay 4 cajas con 7 lápices cada una. ¿Cuántos lápices hay en total?",
+            options: ["28 lápices", "11 lápices", "24 lápices", "32 lápices"],
+            correctIndex: 0,
+            explanation: "4 grupos de 7 es 4 × 7 = 28 lápices en total."
+          },
+          {
+            axis: "Geometría",
+            topic: "Cuerpos Geométricos 3D",
+            visualType: "cube",
+            question: "Observa el cubo de la imagen. ¿Cuántos vértices (esquinas) tiene en total?",
+            options: ["8 vértices", "6 vértices", "12 vértices", "4 vértices"],
+            correctIndex: 0,
+            explanation: "Un cubo tiene 4 esquinas (vértices) arriba y 4 abajo: en total son 8 vértices, 6 caras y 12 aristas."
+          },
+          {
+            axis: "Medición",
+            topic: "Perímetro",
+            question: "Un triángulo tiene sus tres lados iguales de 6 cm cada uno. ¿Cuál es su perímetro?",
+            options: ["18 cm", "12 cm", "9 cm", "36 cm"],
+            correctIndex: 0,
+            explanation: "El perímetro es la suma de todos sus lados: 6 cm + 6 cm + 6 cm = 18 cm."
+          },
+          {
+            axis: "Datos y Probabilidades",
+            topic: "Gráfico de Barras",
+            visualType: "barChart",
+            visualData: {
+              title: "Frutas preferidas del 3°A",
+              labels: ["Manzana", "Plátano", "Uva"],
+              values: [8, 12, 6]
+            },
+            question: "Según el gráfico de barras, ¿cuántos estudiantes prefieren el plátano?",
+            options: ["12 estudiantes", "8 estudiantes", "6 estudiantes", "20 estudiantes"],
+            correctIndex: 0,
+            explanation: "La barra del plátano sube hasta el número 12 en el eje vertical."
+          }
+        ],
+        ingles: [
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "School Supplies",
+            question: "Which object do you use to erase a pencil mistake? (¿Qué objeto usas para borrar un error de lápiz?)",
+            options: ["Rubber / Eraser", "Ruler", "Scissors", "Glue"],
+            correctIndex: 0,
+            explanation: "'Rubber' o 'Eraser' significa goma de borrar. 'Ruler' es regla y 'Scissors' son tijeras."
+          },
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "Family Members",
+            question: "Who is your mother's sister? (¿Quién es la hermana de tu mamá?)",
+            options: ["My aunt", "My uncle", "My grandfather", "My brother"],
+            correctIndex: 0,
+            explanation: "'Aunt' significa tía. 'Uncle' es tío y 'Grandfather' es abuelo."
+          },
+          {
+            axis: "Estructuras y Gramática",
+            topic: "Verb To Be",
+            question: "Complete correctly: 'She _____ my best friend.'",
+            options: ["is", "are", "am", "be"],
+            correctIndex: 0,
+            explanation: "Con 'He', 'She' o 'It' siempre usamos 'is' (She is = Ella es)."
+          },
+          {
+            axis: "Estructuras y Gramática",
+            topic: "Have got",
+            question: "Complete: 'I _____ a cute brown dog.' (Yo tengo un lindo perro café)",
+            options: ["have got", "has got", "is got", "am"],
+            correctIndex: 0,
+            explanation: "Con 'I' (yo) usamos 'have got' para expresar posesión."
+          },
+          {
+            axis: "Comprensión Lectora",
+            topic: "Short Reading",
+            question: "Read: 'Hello! My name is Leo. I am eight years old and I like blue.' How old is Leo?",
+            options: ["8 years old", "7 years old", "9 years old", "10 years old"],
+            correctIndex: 0,
+            explanation: "El texto dice 'I am eight years old', y 'eight' significa 8."
+          }
+        ]
+      },
+
+      4: {
+        historia: [
+          {
+            axis: "Civilizaciones Maya y Azteca",
+            topic: "Ubicación Mesoamérica",
+            question: "¿En qué región de América se desarrollaron las civilizaciones Maya y Azteca?",
+            options: ["Mesoamérica", "La Patagonia", "La Cordillera de los Andes", "El Polo Norte"],
+            correctIndex: 0,
+            explanation: "Los mayas y aztecas habitaron Mesoamérica (actuales territorios de México y Centroamérica). En los Andes vivieron los incas."
+          },
+          {
+            axis: "Civilizaciones Maya y Azteca",
+            topic: "Agricultura Azteca",
+            question: "¿Qué eran las 'chinampas' creadas por los aztecas?",
+            options: [
+              "Islas artificiales sobre el lago Texcoco para cultivar alimentos",
+              "Pirámides hechas de hielo",
+              "Barcos grandes para cruzar el océano Atlántico",
+              "Casas construidas en las copas de los árboles"
+            ],
+            correctIndex: 0,
+            explanation: "Como Tenochtitlán estaba sobre un lago, los aztecas crearon balsas de tierra fértil llamadas chinampas para sembrar maíz y verduras."
+          },
+          {
+            axis: "Civilizaciones Maya y Azteca",
+            topic: "Agricultura Maya",
+            question: "¿Cómo cultivaban los mayas en medio de la selva?",
+            options: [
+              "Mediante el sistema de tala y roza (cortar y quemar vegetación para abonar)",
+              "Con tractores modernos a motor",
+              "Plantando bajo el agua del mar",
+              "No cultivaban ningún alimento"
+            ],
+            correctIndex: 0,
+            explanation: "Los mayas despejaban terrenos de la selva cortando y quemando vegetación para que las cenizas sirvieran de abono (tala y roza)."
+          },
+          {
+            axis: "Civilizaciones Maya y Azteca",
+            topic: "Organización Política Maya",
+            question: "¿Cómo se organizaban políticamente los mayas?",
+            options: [
+              "En ciudades-Estado independientes, cada una con su propio gobernante",
+              "En un solo país con un presidente elegido cada 4 años",
+              "Bajo las órdenes del rey de España desde el inicio",
+              "No tenían autoridades ni leyes"
+            ],
+            correctIndex: 0,
+            explanation: "Los mayas vivían en ciudades-Estado independientes (como Tikal o Chichén Itzá), cada una con su propio jefe llamado Halach Uinic."
+          },
+          {
+            axis: "Civilizaciones Maya y Azteca",
+            topic: "Cultura y Ciencia Maya",
+            question: "¿Qué importante aporte matemático desarrollaron los mayas?",
+            options: [
+              "El uso del número cero y calendarios astronómicos muy exactos",
+              "Las calculadoras electrónicas",
+              "Los números romanos",
+              "Los relojes digitales"
+            ],
+            correctIndex: 0,
+            explanation: "Los mayas fueron brillantes astrónomos y matemáticos que utilizaron el concepto del número cero y crearon calendarios de 365 días."
+          },
+          {
+            axis: "Geografía y Recursos de América",
+            topic: "Regiones de América",
+            question: "¿En qué tres grandes regiones se divide el continente americano?",
+            options: [
+              "América del Norte, América Central (y el Caribe) y América del Sur",
+              "América del Este, América del Oeste y América Polar",
+              "Europa, Asia y Oceanía",
+              "Chile, Argentina y Perú"
+            ],
+            correctIndex: 0,
+            explanation: "América se divide geográficamente en América del Norte, América Central y el Caribe, y América del Sur."
+          },
+          {
+            axis: "Geografía y Recursos de América",
+            topic: "Océanos de América",
+            question: "¿Qué océano baña las costas del oeste de América y todo el litoral de Chile?",
+            options: ["Océano Pacífico", "Océano Atlántico", "Océano Índico", "Océano Ártico"],
+            correctIndex: 0,
+            explanation: "Al oeste de América está el Océano Pacífico (que baña Chile) y al este se encuentra el Océano Atlántico."
+          },
+          {
+            axis: "Geografía y Recursos de América",
+            topic: "Recursos Naturales",
+            question: "¿Cuál de los siguientes es un recurso natural RENOVABLE?",
+            options: ["Los bosques y los peces", "El cobre", "El petróleo", "El carbón mineral"],
+            correctIndex: 0,
+            explanation: "Los recursos renovables (bosques, peces, cultivos) pueden reproducirse o regenerarse si se cuidan adecuadamente."
+          },
+          {
+            axis: "Geografía y Recursos de América",
+            topic: "Recursos No Renovables",
+            question: "¿Por qué el cobre y el petróleo son recursos NO RENOVABLES?",
+            options: [
+              "Porque existen en cantidades limitadas y tardan millones de años en formarse",
+              "Porque crecen todos los veranos en los árboles",
+              "Porque se fabrican en fábricas todos los días",
+              "Porque nunca se terminan"
+            ],
+            correctIndex: 0,
+            explanation: "Los recursos minerales y fósiles como el cobre y el petróleo no se regeneran en escala humana; una vez extraídos, se agotan."
+          },
+          {
+            axis: "Organización Política y Derechos",
+            topic: "Autoridades de Chile",
+            question: "¿Cuál de estas autoridades de Chile es ELEGIDA mediante votación ciudadana?",
+            options: [
+              "El Presidente de la República y los Alcaldes",
+              "Los Ministros de Estado",
+              "Los Jueces de los tribunales",
+              "Los directores de hospitales"
+            ],
+            correctIndex: 0,
+            explanation: "En Chile los ciudadanos votan para elegir Presidente, senadores, diputados, alcaldes, gobernadores y concejales."
+          },
+          {
+            axis: "Organización Política y Derechos",
+            topic: "Autoridades Designadas",
+            question: "¿Quién nombra (designa) a los Ministros de Estado en Chile?",
+            options: [
+              "El Presidente de la República",
+              "Los niños en las escuelas",
+              "Los alcaldes de cada comuna",
+              "Los turistas extranjeros"
+            ],
+            correctIndex: 0,
+            explanation: "Los Ministros son colaboradores directos elegidos y nombrados por el Presidente de la República."
+          },
+          {
+            axis: "Organización Política y Derechos",
+            topic: "Derechos y Deberes",
+            question: "¿Por qué todo derecho de los niños viene acompañado de un deber?",
+            options: [
+              "Porque respetar y cuidar el entorno permite que todos puedan ejercer sus derechos",
+              "Porque los derechos solo sirven si nadie los usa",
+              "Porque los niños no tienen derechos",
+              "Para que nadie pueda ir a la escuela"
+            ],
+            correctIndex: 0,
+            explanation: "Por ejemplo, el derecho a estudiar en un ambiente sano conlleva el deber de cuidar la sala y respetar a compañeros y profesores."
+          }
+        ],
+
+        matematica: [
+          {
+            axis: "Números y Operaciones",
+            topic: "Valor Posicional hasta 10.000",
+            question: "En el número 7.482, ¿qué valor representa el dígito 4?",
+            options: ["400 unidades (4 centenas)", "4 unidades", "40 unidades", "4.000 unidades"],
+            correctIndex: 0,
+            explanation: "En 7.482: 7 es Unidad de Mil (7.000), 4 es Centena (400), 8 es Decena (80) y 2 es Unidad (2)."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Recta Numérica",
+            visualType: "numberLine",
+            visualData: { start: 2000, end: 3000, step: 200, target: 2600 },
+            question: "Observa la recta numérica. ¿Qué número corresponde a la posición de la estrella?",
+            options: ["2.600", "2.500", "2.400", "2.800"],
+            correctIndex: 0,
+            explanation: "La recta avanza de 200 en 200: 2.000, 2.200, 2.400, 2.600, 2.800, 3.000. La estrella está en 2.600."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Fracciones Pictóricas",
+            visualType: "fractionBar",
+            visualData: { num: 3, den: 8 },
+            question: "Observa la barra dividida en partes iguales. ¿Qué fracción representa la parte pintada?",
+            options: ["3/8", "8/3", "3/5", "5/8"],
+            correctIndex: 0,
+            explanation: "La barra tiene 8 partes iguales en total (denominador 8) y hay 3 partes pintadas (numerador 3): 3/8."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Comparación de Fracciones",
+            visualType: "fractionCompare",
+            visualData: { num1: 2, num2: 4, den: 5 },
+            question: "Observa ambas barras divididas en quintos. ¿Cuál fracción es MAYOR?",
+            options: ["4/5", "2/5", "Son exactamente iguales", "No se puede comparar"],
+            correctIndex: 0,
+            explanation: "Al tener igual denominador (5), 4 partes pintadas (4/5) abarcan más superficie que 2 partes pintadas (2/5)."
+          },
+          {
+            axis: "Números y Operaciones",
+            topic: "Multiplicación y División",
+            question: "Camila tiene 36 láminas y las reparte en partes iguales entre 4 amigas. ¿Cuántas recibe cada una?",
+            options: ["9 láminas", "8 láminas", "32 láminas", "10 láminas"],
+            correctIndex: 0,
+            explanation: "Repartir en partes iguales es dividir: 36 ÷ 4 = 9, porque 4 × 9 = 36."
+          },
+          {
+            axis: "Geometría",
+            topic: "Cuerpos 3D",
+            visualType: "cube",
+            question: "Observa este cubo. ¿Cuántas caras cuadradas iguales tiene?",
+            options: ["6 caras", "4 caras", "8 caras", "12 caras"],
+            correctIndex: 0,
+            explanation: "Un cubo tiene 6 caras cuadradas iguales (superior, inferior y 4 laterales)."
+          },
+          {
+            axis: "Geometría",
+            topic: "Transformaciones Isométricas",
+            question: "¿Qué movimiento ocurre cuando una figura se desliza en línea recta sin girar ni cambiar de tamaño?",
+            options: ["Traslación", "Rotación", "Reflexión", "Ampliación"],
+            correctIndex: 0,
+            explanation: "La traslación desplaza todos los puntos de una figura en una misma dirección y distancia sin girarla."
+          },
+          {
+            axis: "Medición",
+            topic: "Área en Cuadrícula",
+            visualType: "areaGrid",
+            visualData: { rows: 3, cols: 5 },
+            question: "Cada cuadrado de la cuadrícula mide 1 cm². ¿Cuál es el ÁREA total del rectángulo pintado?",
+            options: ["15 cm²", "8 cm²", "16 cm²", "12 cm²"],
+            correctIndex: 0,
+            explanation: "Hay 3 filas de 5 cuadrados cada una: 3 × 5 = 15 cuadrados de 1 cm², es decir, 15 cm²."
+          },
+          {
+            axis: "Medición",
+            topic: "Perímetro y Dinero",
+            question: "Sofía compró un cuaderno de $1.350 y pagó con un billete de $2.000. ¿Cuánto vuelto recibe?",
+            options: ["$650", "$750", "$550", "$1.650"],
+            correctIndex: 0,
+            explanation: "$2.000 - $1.350 = $650 de vuelto."
+          },
+          {
+            axis: "Datos y Probabilidades",
+            topic: "Gráfico de Barras",
+            visualType: "barChart",
+            visualData: {
+              title: "Libros leídos en vacaciones (4° Básico)",
+              labels: ["Enero", "Febrero", "Marzo"],
+              values: [10, 15, 5]
+            },
+            question: "Observa el gráfico. ¿Cuántos libros más se leyeron en Febrero que en Marzo?",
+            options: ["10 libros más", "15 libros más", "5 libros más", "20 libros más"],
+            correctIndex: 0,
+            explanation: "En Febrero se leyeron 15 libros y en Marzo 5 libros. La diferencia es 15 - 5 = 10 libros más."
+          }
+        ],
+
+        ingles: [
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "Animals & Nature",
+            question: "Which animal lives in the ocean and has eight arms?",
+            options: ["Octopus", "Elephant", "Giraffe", "Rabbit"],
+            correctIndex: 0,
+            explanation: "'Octopus' significa pulpo en inglés. 'Elephant' es elefante, 'Giraffe' es jirafa y 'Rabbit' es conejo."
+          },
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "House & Rooms",
+            question: "Where do you usually sleep at night?",
+            options: ["In the bedroom", "In the kitchen", "In the bathroom", "In the garden"],
+            correctIndex: 0,
+            explanation: "'Bedroom' es el dormitorio. 'Kitchen' es cocina, 'Bathroom' es baño y 'Garden' es jardín."
+          },
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "Weather & Clothes",
+            question: "It is very cold and snowy today! What should you wear?",
+            options: ["A coat and a scarf", "A swimsuit", "Shorts and sandals", "Sunglasses only"],
+            correctIndex: 0,
+            explanation: "'A coat and a scarf' significa un abrigo y una bufanda, ideales para el frío."
+          },
+          {
+            axis: "Vocabulario Cotidiano",
+            topic: "Numbers 1 - 100",
+            question: "Solve in English: Twenty + Thirty = ?",
+            options: ["Fifty", "Fifteen", "Sixty", "Forty"],
+            correctIndex: 0,
+            explanation: "Twenty (20) + Thirty (30) = 50, que en inglés se escribe 'Fifty' ('Fifteen' es 15)."
+          },
+          {
+            axis: "Estructuras y Gramática",
+            topic: "Prepositions of Place",
+            question: "The cat is sleeping _____ the table. (El gato duerme DEBAJO de la mesa)",
+            options: ["under", "on", "in", "between"],
+            correctIndex: 0,
+            explanation: "'Under' significa debajo de. 'On' significa sobre/encima de, e 'In' significa dentro de."
+          },
+          {
+            axis: "Estructuras y Gramática",
+            topic: "There is / There are",
+            question: "Complete correctly: '_____ three apples on the table.'",
+            options: ["There are", "There is", "Is there", "There am"],
+            correctIndex: 0,
+            explanation: "Usamos 'There are' para plural (2 o más objetos, como 'three apples')."
+          },
+          {
+            axis: "Estructuras y Gramática",
+            topic: "Can / Can't",
+            question: "Complete the sentence: 'A bird can fly, but a dog _____ fly.'",
+            options: ["can't", "can", "is", "likes"],
+            correctIndex: 0,
+            explanation: "'Can't' expresa que no puede realizar una acción: un perro no puede volar."
+          },
+          {
+            axis: "Comprensión Lectora",
+            topic: "Daily Routine Text",
+            question: "Read: 'Tom gets up at seven o'clock. He eats cereal and milk for breakfast, then he goes to school by bus.' How does Tom go to school?",
+            options: ["By bus", "By bike", "By car", "On foot"],
+            correctIndex: 0,
+            explanation: "La última oración indica 'he goes to school by bus' (va al colegio en bus)."
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // GENERADOR DINÁMICO DE MATEMÁTICA CON DIAGRAMAS SVG PICTÓRICOS
+    // =========================================================================
+    function generateDynamicMathQuestions(grade) {
+      const generated = [];
+
+      // 1. Recta numérica dinámica
+      const base = grade === 3 ? (Math.floor(Math.random() * 5) + 1) * 100 : (Math.floor(Math.random() * 6) + 1) * 1000;
+      const step = grade === 3 ? 20 : 200;
+      const targetIdx = Math.floor(Math.random() * 3) + 1; // 1, 2 o 3
+      const targetVal = base + step * targetIdx;
+      generated.push({
+        axis: "Números y Operaciones",
+        topic: "Recta Numérica",
+        visualType: "numberLine",
+        visualData: { start: base, end: base + step * 5, step, target: targetVal },
+        question: "Observa la recta numérica. ¿Qué número está ubicado exactamente en la estrella?",
+        options: [
+          targetVal.toLocaleString("es-CL"),
+          (targetVal + step).toLocaleString("es-CL"),
+          (targetVal - step).toLocaleString("es-CL"),
+          (targetVal + step / 2).toLocaleString("es-CL")
+        ],
+        correctIndex: 0,
+        explanation: `La recta avanza de ${step} en ${step} partiendo en ${base.toLocaleString("es-CL")}, por lo que la estrella marca ${targetVal.toLocaleString("es-CL")}.`
+      });
+
+      // 2. Barra de fracción pictórica dinámica
+      const den = [4, 5, 6, 8][Math.floor(Math.random() * 4)];
+      const num = Math.floor(Math.random() * (den - 1)) + 1;
+      generated.push({
+        axis: "Números y Operaciones",
+        topic: "Fracciones Pictóricas",
+        visualType: "fractionBar",
+        visualData: { num, den },
+        question: "¿Qué fracción representa la región pintada en la figura?",
+        options: [
+          `${num}/${den}`,
+          `${den}/${num}`,
+          `${num}/${den - num || 1}`,
+          `${den - num}/${den}`
+        ],
+        correctIndex: 0,
+        explanation: `La figura está dividida en ${den} partes iguales (denominador) y tiene ${num} partes pintadas (numerador): ${num}/${den}.`
+      });
+
+      // 3. Cuadrícula de Área dinámica (4° Básico) o Perímetro (3° Básico)
+      if (grade === 4) {
+        const rows = Math.floor(Math.random() * 3) + 2; // 2 a 4
+        const cols = Math.floor(Math.random() * 4) + 3; // 3 a 6
+        const area = rows * cols;
+        generated.push({
+          axis: "Medición",
+          topic: "Área en Cuadrícula",
+          visualType: "areaGrid",
+          visualData: { rows, cols },
+          question: "Si cada cuadrado mide 1 cm², ¿cuál es el ÁREA del rectángulo pintado?",
+          options: [
+            `${area} cm²`,
+            `${2 * (rows + cols)} cm²`,
+            `${rows + cols} cm²`,
+            `${area + 2} cm²`
+          ],
+          correctIndex: 0,
+          explanation: `Multiplicamos filas por columnas: ${rows} × ${cols} = ${area} cm².`
+        });
+      }
+
+      // 4. Gráfico de barras dinámico
+      const v1 = (Math.floor(Math.random() * 4) + 2) * 2;
+      const v2 = (Math.floor(Math.random() * 4) + 3) * 2;
+      const v3 = (Math.floor(Math.random() * 3) + 1) * 2;
+      const totalVotes = v1 + v2 + v3;
+      generated.push({
+        axis: "Datos y Probabilidades",
+        topic: "Interpretación de Gráficos",
+        visualType: "barChart",
+        visualData: {
+          title: "Talleres favoritos del curso",
+          labels: ["Arte", "Deporte", "Música"],
+          values: [v1, v2, v3]
+        },
+        question: "Según el gráfico de barras, ¿cuántos estudiantes respondieron la encuesta en total?",
+        options: [
+          `${totalVotes} estudiantes`,
+          `${v1 + v2} estudiantes`,
+          `${Math.max(v1, v2, v3)} estudiantes`,
+          `${totalVotes + 4} estudiantes`
+        ],
+        correctIndex: 0,
+        explanation: `Sumamos las alturas de las tres barras: ${v1} + ${v2} + ${v3} = ${totalVotes} estudiantes.`
+      });
+
+      // 5. Cálculo de suma / multiplicación
+      const f1 = Math.floor(Math.random() * 8) + 3;
+      const f2 = Math.floor(Math.random() * 7) + 3;
+      const prod = f1 * f2;
+      generated.push({
+        axis: "Números y Operaciones",
+        topic: "Multiplicación",
+        question: `En una bandeja hay ${f1} filas con ${f2} galletas en cada fila. ¿Cuántas galletas hay en total?`,
+        options: [
+          `${prod} galletas`,
+          `${f1 + f2} galletas`,
+          `${prod + f1} galletas`,
+          `${prod - 2} galletas`
+        ],
+        correctIndex: 0,
+        explanation: `Multiplicamos ${f1} × ${f2} = ${prod} galletas.`
+      });
+
+      return generated;
+    }
+
+    // =========================================================================
+    // RENDERIZADOR DE DIAGRAMAS VISUALES SVG (PICTÓRICO)
+    // =========================================================================
+    function renderVisualAidSvg(q) {
+      if (!q.visualType) return "";
+
+      if (q.visualType === "numberLine") {
+        const { start, end, step, target } = q.visualData;
+        const count = Math.round((end - start) / step);
+        let ticksHtml = "";
+        for (let i = 0; i <= count; i++) {
+          const val = start + i * step;
+          const x = 40 + (i / count) * 340;
+          const isTarget = val === target;
+          ticksHtml += `
+            <line x1="${x}" y1="42" x2="${x}" y2="58" stroke="#334155" stroke-width="2.5" />
+            ${
+              isTarget
+                ? `<circle cx="${x}" cy="24" r="13" fill="#F59E0B" />
+                   <text x="${x}" y="29" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">★</text>
+                   <text x="${x}" y="76" text-anchor="middle" fill="#D97706" font-size="13" font-weight="900">?</text>`
+                : `<text x="${x}" y="76" text-anchor="middle" fill="#334155" font-size="12" font-weight="700">${val.toLocaleString("es-CL")}</text>`
+            }
+          `;
+        }
+        return `
+          <svg viewBox="0 0 420 92" class="w-full max-w-md h-auto">
+            <line x1="25" y1="50" x2="395" y2="50" stroke="#4F46E5" stroke-width="3.5" stroke-linecap="round" />
+            ${ticksHtml}
+          </svg>
+        `;
+      }
+
+      if (q.visualType === "fractionBar") {
+        const { num, den } = q.visualData;
+        const w = 320 / den;
+        let rects = "";
+        for (let i = 0; i < den; i++) {
+          const filled = i < num;
+          rects += `<rect x="${20 + i * w}" y="15" width="${w}" height="46" fill="${filled ? "#4F46E5" : "#E2E8F0"}" stroke="#1E293B" stroke-width="2" />`;
+        }
+        return `<svg viewBox="0 0 360 76" class="w-full max-w-sm h-auto">${rects}</svg>`;
+      }
+
+      if (q.visualType === "fractionCompare") {
+        const { num1, num2, den } = q.visualData;
+        const w = 260 / den;
+        let row1 = "", row2 = "";
+        for (let i = 0; i < den; i++) {
+          row1 += `<rect x="${80 + i * w}" y="12" width="${w}" height="32" fill="${i < num1 ? "#0EA5E9" : "#E2E8F0"}" stroke="#1E293B" stroke-width="1.8" />`;
+          row2 += `<rect x="${80 + i * w}" y="56" width="${w}" height="32" fill="${i < num2 ? "#10B981" : "#E2E8F0"}" stroke="#1E293B" stroke-width="1.8" />`;
+        }
+        return `
+          <svg viewBox="0 0 360 100" class="w-full max-w-sm h-auto">
+            <text x="20" y="33" font-size="14" font-weight="800" fill="#0369A1">${num1}/${den}</text>
+            ${row1}
+            <text x="20" y="77" font-size="14" font-weight="800" fill="#047857">${num2}/${den}</text>
+            ${row2}
+          </svg>
+        `;
+      }
+
+      if (q.visualType === "cube") {
+        return `
+          <svg viewBox="0 0 180 150" class="w-40 h-auto">
+            <polygon points="50,40 110,40 140,20 80,20" fill="#C7D2FE" stroke="#4338CA" stroke-width="2.5" />
+            <polygon points="50,40 110,40 110,105 50,105" fill="#818CF8" stroke="#4338CA" stroke-width="2.5" />
+            <polygon points="110,40 140,20 140,85 110,105" fill="#6366F1" stroke="#4338CA" stroke-width="2.5" />
+          </svg>
+        `;
+      }
+
+      if (q.visualType === "areaGrid") {
+        const { rows, cols } = q.visualData;
+        const size = 32;
+        let cells = "";
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            cells += `<rect x="${20 + c * size}" y="${15 + r * size}" width="${size}" height="${size}" fill="#38BDF8" fill-opacity="0.35" stroke="#0284C7" stroke-width="2" />`;
+          }
+        }
+        return `<svg viewBox="0 0 ${40 + cols * size} ${30 + rows * size}" class="w-full max-w-xs h-auto">${cells}</svg>`;
+      }
+
+      if (q.visualType === "barChart") {
+        const { title, labels, values } = q.visualData;
+        const maxVal = Math.max(...values, 12);
+        const colors = ["#6366F1", "#10B981", "#F59E0B"];
+        let bars = "";
+        values.forEach((v, i) => {
+          const barH = (v / maxVal) * 95;
+          const x = 65 + i * 95;
+          const y = 125 - barH;
+          bars += `
+            <rect x="${x}" y="${y}" width="44" height="${barH}" rx="6" fill="${colors[i % colors.length]}" />
+            <text x="${x + 22}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">${v}</text>
+            <text x="${x + 22}" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">${labels[i]}</text>
+          `;
+        });
+        return `
+          <svg viewBox="0 0 360 155" class="w-full max-w-sm h-auto">
+            <text x="180" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">${title}</text>
+            <line x1="40" y1="28" x2="40" y2="125" stroke="#94A3B8" stroke-width="2" />
+            <line x1="40" y1="125" x2="335" y2="125" stroke="#94A3B8" stroke-width="2" />
+            ${bars}
+          </svg>
+        `;
+      }
+
+      return "";
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APP
+    // =========================================================================
+    let currentGrade = 4;
+    let selectedSubject = "historia";
+    let selectedAxis = "ALL";
+    let quizMode = "normal"; // 'normal' (15), 'simce' (20), 'pdf' (20)
+    let currentQuiz = [];
+    let currentQuestionIdx = 0;
+    let userAnswers = [];
+    let lastReportSummary = "";
+    let pdfExtractedQuestions = [];
+
+    // =========================================================================
+    // GESTIÓN DE CURSOS, ALUMNOS Y CLAVE DOCENTE
+    // =========================================================================
+    function getDefaultCourses() {
+      return [
+        { id: "c_3a", name: "3°A", grade: 3, students: [] },
+        { id: "c_4a", name: "4°A", grade: 4, students: [] }
+      ];
+    }
+
+    function loadCourses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_COURSES);
+        if (!raw) {
+          const def = getDefaultCourses();
+          saveCourses(def);
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : getDefaultCourses();
+      } catch (e) {
+        return getDefaultCourses();
+      }
+    }
+
+    function saveCourses(courses) {
+      try {
+        localStorage.setItem(STORAGE_KEY_COURSES, JSON.stringify(courses));
+      } catch (e) {}
+    }
+
+    function loadActiveStudent() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACTIVE_STUDENT);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveActiveStudent(studentObj) {
+      try {
+        if (!studentObj) {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE_STUDENT);
+        } else {
+          localStorage.setItem(STORAGE_KEY_ACTIVE_STUDENT, JSON.stringify(studentObj));
+        }
+      } catch (e) {}
+      refreshActiveStudentUI();
+    }
+
+    function refreshActiveStudentUI() {
+      const active = loadActiveStudent();
+      const headerLabel = document.getElementById("headerActiveStudentLabel");
+      const avatar = document.getElementById("studentAvatarInitial");
+      const courseTag = document.getElementById("bannerCourseTag");
+      const greeting = document.getElementById("bannerStudentGreeting");
+
+      if (!active || !active.name) {
+        headerLabel.textContent = "Sin alumno seleccionado";
+        avatar.textContent = "?";
+        courseTag.textContent = "Sin curso";
+        greeting.textContent = "¡Hola! Selecciona tu nombre";
+      } else {
+        const firstName = active.name.trim().split(/\s+/)[0];
+        headerLabel.textContent = `${active.name} (${active.courseName})`;
+        avatar.textContent = firstName.charAt(0).toUpperCase();
+        courseTag.textContent = `${active.courseName} • ${active.grade}° Básico`;
+        greeting.textContent = `¡Hola, ${firstName}!`;
+        if (active.grade === 3 || active.grade === 4) {
+          setGradeLevel(active.grade, true);
+        }
+      }
+      renderStudentHistory();
+    }
+
+    function openStudentPickerModal() {
+      const courses = loadCourses();
+      const select = document.getElementById("pickerCourseSelect");
+      select.innerHTML = courses
+        .map((c) => `<option value="${c.id}">${c.name} (${c.grade}° Básico)</option>`)
+        .join("");
+
+      const active = loadActiveStudent();
+      if (active && active.courseId && courses.some((c) => c.id === active.courseId)) {
+        select.value = active.courseId;
+      }
+
+      document.getElementById("pickerSearchInput").value = "";
+      renderStudentPickerList();
+
+      const modal = document.getElementById("studentPickerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeStudentPickerModal() {
+      const modal = document.getElementById("studentPickerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderStudentPickerList() {
+      const courses = loadCourses();
+      const courseId = document.getElementById("pickerCourseSelect").value;
+      const query = document.getElementById("pickerSearchInput").value.trim().toLowerCase();
+      const course = courses.find((c) => c.id === courseId) || courses[0];
+      const container = document.getElementById("pickerStudentsList");
+
+      if (!course || !course.students || course.students.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
+            Aún no hay alumnos registrados en <strong>${course ? course.name : "este curso"}</strong>.<br/>
+            El profesor puede agregarlos en <strong>Cursos / Profe</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = course.students.filter((st) => st.toLowerCase().includes(query));
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No se encontró ningún alumno con ese nombre.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (stName) => `
+          <button type="button" onclick="selectStudentFromPicker('${course.id}', '${stName.replace(/'/g, "\\'")}')"
+            class="w-full text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/70 flex items-center justify-between transition-colors">
+            <span class="font-extrabold text-sm text-slate-800">${stName}</span>
+            <span class="text-xs font-bold text-indigo-600">Seleccionar →</span>
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function selectStudentFromPicker(courseId, studentName) {
+      const course = loadCourses().find((c) => c.id === courseId);
+      if (!course) return;
+      saveActiveStudent({
+        courseId: course.id,
+        courseName: course.name,
+        grade: course.grade,
+        name: studentName
+      });
+      closeStudentPickerModal();
+    }
+
+    // --- Clave Docente ---
+    function getTeacherPin() {
+      try {
+        return localStorage.getItem(STORAGE_KEY_PIN) || "1234";
+      } catch (e) {
+        return "1234";
+      }
+    }
+
+    function openTeacherPinModal() {
+      document.getElementById("teacherPinInput").value = "";
+      document.getElementById("teacherPinError").classList.add("hidden");
+      const modal = document.getElementById("teacherPinModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("teacherPinInput").focus(), 50);
+    }
+
+    function closeTeacherPinModal() {
+      const modal = document.getElementById("teacherPinModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verifyTeacherPin() {
+      const entered = document.getElementById("teacherPinInput").value.trim();
+      if (entered === getTeacherPin()) {
+        closeTeacherPinModal();
+        openTeacherManager();
+      } else {
+        document.getElementById("teacherPinError").classList.remove("hidden");
+      }
+    }
+
+    function changeTeacherPin() {
+      const newPin = document.getElementById("newTeacherPinInput").value.trim();
+      if (newPin.length < 4) {
+        showMessageBox("Clave muy corta", "Ingresa una clave de al menos 4 caracteres.");
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_PIN, newPin);
+      } catch (e) {}
+      document.getElementById("newTeacherPinInput").value = "";
+      showMessageBox("Clave actualizada", "La nueva clave docente quedó guardada en este dispositivo.");
+    }
+
+    // --- Panel Cursos / Profe ---
+    function openTeacherManager() {
+      renderTeacherCourses();
+      populateTeacherStudentFilter();
+      renderTeacherEvaluationsTable();
+      updateCustomQAxisOptions();
+      renderTeacherCustomQuestions();
+
+      const savedUrl = localStorage.getItem(STORAGE_KEY_CLOUD_URL) || "";
+      document.getElementById("cloudSyncUrlInput").value = savedUrl;
+      updateCloudStatusText();
+
+      const modal = document.getElementById("teacherManagerModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeTeacherManager() {
+      const modal = document.getElementById("teacherManagerModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function createNewCourse() {
+      const name = document.getElementById("newCourseNameInput").value.trim();
+      const grade = parseInt(document.getElementById("newCourseGradeSelect").value, 10);
+      if (!name) {
+        showMessageBox("Falta nombre", "Escribe un nombre para el curso (ej. 3°A o 4°B).");
+        return;
+      }
+      const courses = loadCourses();
+      courses.push({
+        id: "c_" + Date.now(),
+        name,
+        grade,
+        students: []
+      });
+      saveCourses(courses);
+      document.getElementById("newCourseNameInput").value = "";
+      renderTeacherCourses();
+      syncCoursesWithCloud();
+    }
+
+    function addStudentToCourse(courseId) {
+      const input = document.getElementById(`addStInput_${courseId}`);
+      const stName = input ? input.value.trim() : "";
+      if (!stName) return;
+
+      const courses = loadCourses();
+      const course = courses.find((c) => c.id === courseId);
+      if (!course) return;
+      if (!course.students.includes(stName)) {
+        course.students.push(stName);
+        course.students.sort((a, b) => a.localeCompare(b, "es"));
+        saveCourses(courses);
+      }
+      renderTeacherCourses();
+      populateTeacherStudentFilter();
+      syncCoursesWithCloud();
+    }
+
+    function removeStudentFromCourse(courseId, studentName) {
+      const courses = loadCourses();
+      const course = courses.find((c) => c.id === courseId);
+      if (!course) return;
+      course.students = course.students.filter((s) => s !== studentName);
+      saveCourses(courses);
+
+      const active = loadActiveStudent();
+      if (active && active.courseId === courseId && active.name === studentName) {
+        saveActiveStudent(null);
+      }
+      renderTeacherCourses();
+      populateTeacherStudentFilter();
+      syncCoursesWithCloud();
+    }
+
+    function deleteCourseById(courseId) {
+      let courses = loadCourses();
+      if (courses.length <= 1) {
+        showMessageBox("Aviso", "Debe existir al menos un curso configurado.");
+        return;
+      }
+      courses = courses.filter((c) => c.id !== courseId);
+      saveCourses(courses);
+
+      const active = loadActiveStudent();
+      if (active && active.courseId === courseId) {
+        saveActiveStudent(null);
+      }
+      renderTeacherCourses();
+      syncCoursesWithCloud();
+    }
+
+    function renderTeacherCourses() {
+      const courses = loadCourses();
+      const container = document.getElementById("teacherCoursesContainer");
+      container.innerHTML = courses
+        .map(
+          (c) => `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-extrabold text-sm text-slate-900">${c.name}</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">${c.grade}° Básico</span>
+              </div>
+              <button type="button" onclick="deleteCourseById('${c.id}')" class="text-[11px] font-bold text-rose-600 hover:underline">Eliminar curso</button>
+            </div>
+
+            <div class="flex gap-1.5">
+              <input type="text" id="addStInput_${c.id}" placeholder="Nombre alumno..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold" />
+              <button type="button" onclick="addStudentToCourse('${c.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold">+ Agregar</button>
+            </div>
+
+            <div class="max-h-32 overflow-y-auto space-y-1 pr-1">
+              ${
+                c.students.length === 0
+                  ? `<p class="text-[11px] text-slate-400 italic">Sin alumnos aún.</p>`
+                  : c.students
+                      .map(
+                        (st) => `
+                        <div class="flex items-center justify-between text-xs px-2.5 py-1 rounded-lg bg-slate-50">
+                          <span class="font-semibold text-slate-700">${st}</span>
+                          <button type="button" onclick="removeStudentFromCourse('${c.id}', '${st.replace(/'/g, "\\'")}')" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
+                        </div>
+                      `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function exportCoursesBackup() {
+      const data = { courses: loadCourses(), exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cursos_alumnos_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCoursesBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target.result || "").trim();
+          if (file.name.endsWith(".json") || text.startsWith("{")) {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed.courses)) {
+              saveCourses(parsed.courses);
+              renderTeacherCourses();
+              showMessageBox("Listas cargadas", "Se importaron los cursos y alumnos correctamente.");
+            }
+          } else {
+            // CSV simple: Curso;NombreAlumno
+            const courses = loadCourses();
+            text.split(/\r?\n/).forEach((line) => {
+              const parts = line.split(/[;,]/).map((s) => s.trim());
+              if (parts.length >= 2 && parts[0].toLowerCase() !== "curso") {
+                const cName = parts[0];
+                const stName = parts[1];
+                let course = courses.find((c) => c.name.toLowerCase() === cName.toLowerCase());
+                if (!course) {
+                  course = { id: "c_" + Date.now() + Math.random(), name: cName, grade: cName.includes("3") ? 3 : 4, students: [] };
+                  courses.push(course);
+                }
+                if (stName && !course.students.includes(stName)) {
+                  course.students.push(stName);
+                }
+              }
+            });
+            saveCourses(courses);
+            renderTeacherCourses();
+            showMessageBox("Archivo CSV cargado", "Se agregaron los alumnos desde el archivo.");
+          }
+        } catch (err) {
+          showMessageBox("Error", "No se pudo leer el archivo seleccionado.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    // --- Sábana de Evaluaciones del Curso ---
+    function loadAllEvaluations() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function populateTeacherStudentFilter() {
+      const evals = loadAllEvaluations();
+      const names = [...new Set(evals.map((e) => e.studentName).filter(Boolean))];
+      const select = document.getElementById("teacherFilterStudentSelect");
+      select.innerHTML =
+        `<option value="ALL">Todos los alumnos (${evals.length})</option>` +
+        names.map((n) => `<option value="${n}">${n}</option>`).join("");
+    }
+
+    function renderTeacherEvaluationsTable() {
+      const evals = loadAllEvaluations();
+      const filterVal = document.getElementById("teacherFilterStudentSelect").value;
+      const filtered = filterVal === "ALL" ? evals : evals.filter((e) => e.studentName === filterVal);
+
+      const avg =
+        filtered.length > 0
+          ? (filtered.reduce((acc, item) => acc + parseFloat(item.grade), 0) / filtered.length).toFixed(1)
+          : "-";
+
+      document.getElementById("teacherClassStatsSummary").textContent =
+        `${filtered.length} evaluaciones • Promedio del grupo: ${avg}`;
+
+      const container = document.getElementById("teacherClassEvaluationsList");
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Aún no hay evaluaciones registradas.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (ev) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div>
+              <span class="font-extrabold text-slate-900">${ev.studentName}</span>
+              <span class="text-slate-500"> (${ev.courseName})</span>
+              <p class="text-slate-600 mt-0.5">${ev.subject} • ${ev.axisLabel || "General"} • ${ev.date}</p>
+            </div>
+            <div class="text-right">
+              <span class="px-2.5 py-1 rounded-lg font-black ${parseFloat(ev.grade) >= 4.0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+                Nota ${ev.grade}
+              </span>
+              <span class="block text-[11px] text-slate-500 mt-0.5">${ev.correct}/${ev.total} buenas</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function exportClassEvaluationsCsv() {
+      const evals = loadAllEvaluations();
+      if (evals.length === 0) {
+        showMessageBox("Sin datos", "No hay evaluaciones para exportar todavía.");
+        return;
+      }
+      const rows = [["Fecha", "Curso", "Alumno", "Nivel", "Asignatura", "Eje", "Correctas", "Total", "Nota"]];
+      evals.forEach((e) => {
+        rows.push([e.date, e.courseName, e.studentName, `${e.gradeLevel}° Básico`, e.subject, e.axisLabel || "Todos", e.correct, e.total, e.grade]);
+      });
+      const csvContent = "\uFEFF" + rows.map((r) => r.join(";")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `notas_curso_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Sincronización Google Sheets / Apps Script ---
+    function toggleAppsScriptGuide() {
+      document.getElementById("appsScriptGuideBox").classList.toggle("hidden");
+    }
+
+    function copyAppsScriptCode() {
+      const code = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  if (data.action === "save_evaluation") {
+    var sheet = ss.getSheetByName("Evaluaciones") || ss.insertSheet("Evaluaciones");
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(["Fecha", "Curso", "Alumno", "Nivel", "Asignatura", "Eje", "Buenas", "Total", "Nota", "DetalleEjes"]);
+    }
+    var ev = data.evaluation;
+    sheet.appendRow([ev.date, ev.courseName, ev.studentName, ev.gradeLevel, ev.subject, ev.axisLabel, ev.correct, ev.total, ev.grade, ev.axisSummary || ""]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (data.action === "save_courses") {
+    var cSheet = ss.getSheetByName("ConfigCursos") || ss.insertSheet("ConfigCursos");
+    cSheet.clear();
+    cSheet.getRange(1, 1).setValue(JSON.stringify({ courses: data.courses, customQuestions: data.customQuestions || [] }));
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var cSheet = ss.getSheetByName("ConfigCursos");
+  var raw = cSheet ? cSheet.getRange(1, 1).getValue() : "{}";
+  return ContentService.createTextOutput(raw || "{}").setMimeType(ContentService.MimeType.JSON);
+}`;
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showMessageBox("Código copiado", "Pega este código en Extensiones → Apps Script de tu Hoja de Cálculo de Google.");
+    }
+
+    function saveCloudSyncUrl() {
+      const url = document.getElementById("cloudSyncUrlInput").value.trim();
+      try {
+        localStorage.setItem(STORAGE_KEY_CLOUD_URL, url);
+      } catch (e) {}
+      updateCloudStatusText();
+      if (url) {
+        syncCoursesWithCloud();
+        flushPendingCloudEvaluations();
+      }
+    }
+
+    function updateCloudStatusText() {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD_URL) || "";
+      const label = document.getElementById("cloudSyncStatusLabel");
+      if (!label) return;
+      label.textContent = url
+        ? "Estado: Conectado a Google Drive (sincronización automática activa)."
+        : "Estado: Modo local (sin URL conectada).";
+    }
+
+    async function syncCoursesWithCloud() {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD_URL);
+      if (!url || !navigator.onLine) return;
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            action: "save_courses",
+            courses: loadCourses(),
+            customQuestions: loadCustomQuestions()
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function pullCoursesFromCloud(manual = false) {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD_URL);
+      if (!url) {
+        if (manual) showMessageBox("Sin URL", "Primero pega la URL de Google Apps Script.");
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (Array.isArray(data.courses) && data.courses.length > 0) {
+          saveCourses(data.courses);
+          renderTeacherCourses();
+        }
+        if (Array.isArray(data.customQuestions)) {
+          saveCustomQuestions(data.customQuestions);
+          renderTeacherCustomQuestions();
+        }
+        if (manual) showMessageBox("Sincronizado", "Se actualizaron las listas de cursos y preguntas desde Google Drive.");
+      } catch (e) {
+        if (manual) showMessageBox("Aviso de conexión", "No se pudo conectar con Google Drive en este momento.");
+      }
+    }
+
+    async function sendEvaluationToCloud(evalRecord) {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD_URL);
+      if (!url) return;
+      if (!navigator.onLine) {
+        const pending = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_SYNC) || "[]");
+        pending.push(evalRecord);
+        localStorage.setItem(STORAGE_KEY_PENDING_SYNC, JSON.stringify(pending));
+        return;
+      }
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({ action: "save_evaluation", evaluation: evalRecord })
+        });
+      } catch (e) {}
+    }
+
+    async function flushPendingCloudEvaluations() {
+      const url = localStorage.getItem(STORAGE_KEY_CLOUD_URL);
+      if (!url || !navigator.onLine) return;
+      const pending = JSON.parse(localStorage.getItem(STORAGE_KEY_PENDING_SYNC) || "[]");
+      if (pending.length === 0) return;
+      for (const item of pending) {
+        await sendEvaluationToCloud(item);
+      }
+      localStorage.removeItem(STORAGE_KEY_PENDING_SYNC);
+    }
+
+    // =========================================================================
+    // EXTENSIÓN DOCENTE: BANCO DE PREGUNTAS EXTRA
+    // =========================================================================
+    function loadCustomQuestions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_QUESTIONS) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomQuestions(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY_CUSTOM_QUESTIONS, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function updateCustomQAxisOptions() {
+      const grade = parseInt(document.getElementById("customQGrade")?.value || "4", 10);
+      const subj = document.getElementById("customQSubject")?.value || "historia";
+      const axisSelect = document.getElementById("customQAxis");
+      if (!axisSelect) return;
+      const axes = (SUBJECT_AXES[grade] && SUBJECT_AXES[grade][subj]) || ["General"];
+      axisSelect.innerHTML = axes.map((ax) => `<option value="${ax}">${ax}</option>`).join("");
+    }
+
+    function renderTeacherCustomQuestions() {
+      const list = loadCustomQuestions();
+      const badge = document.getElementById("customBankCountBadge");
+      const container = document.getElementById("teacherCustomQuestionsList");
+      if (badge) badge.textContent = `${list.length} pregunta${list.length === 1 ? "" : "s"} extra`;
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic py-1">Aún no hay preguntas personalizadas agregadas.</p>`;
+        return;
+      }
+
+      const subjLabel = { historia: "Historia", matematica: "Matemática", ingles: "Inglés" };
+      container.innerHTML = list
+        .map(
+          (item) => `
+          <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+            <div>
+              <span class="font-extrabold text-indigo-700">${item.grade}° Básico • ${subjLabel[item.subject] || item.subject} • ${item.axis}</span>
+              <p class="font-bold text-slate-800 mt-0.5">${item.question}</p>
+              <p class="text-[11px] text-emerald-700 mt-0.5">Correcta: ${item.options[0]}</p>
+            </div>
+            <button type="button" onclick="deleteCustomQuestion('${item.id}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-bold">
+              Eliminar
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addCustomQuestionFromTeacher() {
+      const grade = parseInt(document.getElementById("customQGrade").value, 10);
+      const subject = document.getElementById("customQSubject").value;
+      const axis = document.getElementById("customQAxis").value;
+      const topic = document.getElementById("customQTopic").value.trim() || axis;
+      const question = document.getElementById("customQText").value.trim();
+      const optCorrect = document.getElementById("customQOptCorrect").value.trim();
+      const optWrong1 = document.getElementById("customQOptWrong1").value.trim();
+      const optWrong2 = document.getElementById("customQOptWrong2").value.trim();
+      const optWrong3 = document.getElementById("customQOptWrong3").value.trim();
+      const explanation =
+        document.getElementById("customQExplanation").value.trim() ||
+        `La respuesta correcta es "${optCorrect}".`;
+
+      if (!question || !optCorrect || !optWrong1 || !optWrong2 || !optWrong3) {
+        showMessageBox("Campos incompletos", "Completa el enunciado y las 4 alternativas antes de guardar.");
+        return;
+      }
+
+      const list = loadCustomQuestions();
+      list.unshift({
+        id: "cq_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        grade,
+        subject,
+        axis,
+        topic,
+        question,
+        options: [optCorrect, optWrong1, optWrong2, optWrong3],
+        correctIndex: 0,
+        explanation
+      });
+
+      saveCustomQuestions(list);
+      ["customQTopic", "customQText", "customQOptCorrect", "customQOptWrong1", "customQOptWrong2", "customQOptWrong3", "customQExplanation"].forEach(
+        (id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        }
+      );
+
+      renderTeacherCustomQuestions();
+      syncCoursesWithCloud();
+      showMessageBox("Pregunta agregada", "La pregunta se guardó en la extensión docente y ya está activa.");
+    }
+
+    function deleteCustomQuestion(id) {
+      saveCustomQuestions(loadCustomQuestions().filter((q) => q.id !== id));
+      renderTeacherCustomQuestions();
+      syncCoursesWithCloud();
+    }
+
+    function exportCustomQuestionsJson() {
+      const list = loadCustomQuestions();
+      if (list.length === 0) {
+        showMessageBox("Sin preguntas extra", "Agrega al menos una pregunta personalizada antes de descargar.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify({ version: 1, customQuestions: list }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `extension_preguntas_docente_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCustomQuestionsFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = String(e.target.result || "").trim();
+          const current = loadCustomQuestions();
+          let imported = [];
+
+          if (file.name.endsWith(".json") || text.startsWith("{") || text.startsWith("[")) {
+            const parsed = JSON.parse(text);
+            const arr = Array.isArray(parsed) ? parsed : parsed.customQuestions || [];
+            imported = arr
+              .filter((q) => q && q.question && Array.isArray(q.options) && q.options.length === 4)
+              .map((q, idx) => ({
+                id: q.id || "cq_imp_" + Date.now() + "_" + idx,
+                grade: parseInt(q.grade, 10) === 3 ? 3 : 4,
+                subject: ["historia", "matematica", "ingles"].includes(q.subject) ? q.subject : "historia",
+                axis: q.axis || "General",
+                topic: q.topic || q.axis || "General",
+                question: q.question,
+                options: q.options,
+                correctIndex: typeof q.correctIndex === "number" ? q.correctIndex : 0,
+                explanation: q.explanation || `La respuesta correcta es "${q.options[0]}".`
+              }));
+          } else {
+            text.split(/\r?\n/).filter((l) => l.trim().length > 0).forEach((line, idx) => {
+              const cols = line.split(";").map((c) => c.trim());
+              if (cols.length >= 9 && cols[0].toLowerCase() !== "curso") {
+                const grade = cols[0].includes("3") ? 3 : 4;
+                const subjRaw = cols[1].toLowerCase();
+                const subject = subjRaw.includes("mat") ? "matematica" : subjRaw.includes("ing") ? "ingles" : "historia";
+                imported.push({
+                  id: "cq_csv_" + Date.now() + "_" + idx,
+                  grade,
+                  subject,
+                  axis: cols[2] || "General",
+                  topic: cols[3] || cols[2] || "General",
+                  question: cols[4],
+                  options: [cols[5], cols[6], cols[7], cols[8]],
+                  correctIndex: 0,
+                  explanation: cols[9] || `La respuesta correcta es "${cols[5]}".`
+                });
+              }
+            });
+          }
+
+          if (imported.length === 0) {
+            showMessageBox("Archivo sin preguntas válidas", "Verifica el formato JSON o CSV separado por punto y coma (;).");
+            return;
+          }
+
+          saveCustomQuestions([...imported, ...current]);
+          renderTeacherCustomQuestions();
+          syncCoursesWithCloud();
+          showMessageBox("Extensión cargada", `Se importaron ${imported.length} preguntas personalizadas.`);
+        } catch (err) {
+          showMessageBox("Error al leer archivo", "No se pudo procesar el archivo seleccionado.");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function getCombinedSubjectPool(grade, subject) {
+      const basePool = (QUESTION_BANK[grade] && QUESTION_BANK[grade][subject]) || [];
+      const customPool = loadCustomQuestions()
+        .filter((q) => q.grade === grade && q.subject === subject)
+        .map((q) => ({
+          axis: q.axis,
+          topic: q.topic,
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex ?? 0,
+          explanation: q.explanation
+        }));
+      return [...basePool, ...customPool];
+    }
+
+    // =========================================================================
+    // SELECCIÓN DE NIVEL, ASIGNATURA Y EJE TEMÁTICO DINÁMICO
+    // =========================================================================
+    function setGradeLevel(grade, skipStudentCheck = false) {
+      currentGrade = grade;
+      const btn3 = document.getElementById("btnGrade3");
+      const btn4 = document.getElementById("btnGrade4");
+
+      if (grade === 3) {
+        btn3.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm";
+        btn4.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600";
+        document.getElementById("desc-historia").textContent = "Línea del Ecuador, zonas climáticas, Grecia y Roma antigua, deberes y comunidad.";
+        document.getElementById("desc-matematica").textContent = "Números hasta 1.000, rectas numéricas, tablas, cubo 3D, perímetro y gráficos.";
+        document.getElementById("desc-ingles").textContent = "Útiles escolares, familia, verbo To Be, Have got y lectura breve.";
+      } else {
+        btn4.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-sm";
+        btn3.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-600";
+        document.getElementById("desc-historia").textContent = "Mayas y Aztecas, mapas de América, recursos naturales y autoridades de Chile.";
+        document.getElementById("desc-matematica").textContent = "Números hasta 10.000, fracciones pictóricas, rectas numéricas, geometría, área y gráficos.";
+        document.getElementById("desc-ingles").textContent = "Vocabulario cotidiano, animales, casa, ropa, preposiciones, There is/are y Can/Can't.";
+      }
+
+      document.querySelectorAll(".grade-label").forEach((el) => {
+        el.textContent = `Nivel ${grade}° Básico`;
+      });
+
+      selectedAxis = "ALL";
+      renderAxisFilterPills();
+      updateStartSummaryText();
+    }
+
+    function handleSubjectSelection(subjectKey) {
+      selectedSubject = subjectKey;
+      selectedAxis = "ALL";
+
+      const styles = {
+        historia: { border: "border-amber-300 bg-amber-50/40", badge: "bg-amber-500" },
+        matematica: { border: "border-sky-400 bg-sky-50/40", badge: "bg-sky-600" },
+        ingles: { border: "border-emerald-400 bg-emerald-50/40", badge: "bg-emerald-600" }
+      };
+
+      ["historia", "matematica", "ingles"].forEach((key) => {
+        const card = document.getElementById(`card-${key}`);
+        const badge = card.querySelector(".check-badge");
+        card.className = "subject-card text-left p-5 rounded-3xl border-2 focus:outline-none relative";
+        if (key === subjectKey) {
+          card.classList.add(...styles[key].border.split(" "));
+          badge.className = `check-badge w-6 h-6 rounded-full text-white flex items-center justify-center text-xs font-black ${styles[key].badge}`;
+        } else {
+          card.classList.add("border-slate-200", "bg-white");
+          badge.classList.add("hidden");
+        }
+      });
+
+      renderAxisFilterPills();
+      updateStartSummaryText();
+    }
+
+    function renderAxisFilterPills() {
+      const container = document.getElementById("axisPillsContainer");
+      const axes = (SUBJECT_AXES[currentGrade] && SUBJECT_AXES[currentGrade][selectedSubject]) || [];
+
+      let html = `
+        <button type="button" onclick="selectAxisFilter('ALL')"
+          class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+            selectedAxis === "ALL"
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:border-indigo-300"
+          }">
+          Todos los ejes
+        </button>
+      `;
+
+      axes.forEach((ax) => {
+        const active = selectedAxis === ax;
+        html += `
+          <button type="button" onclick="selectAxisFilter('${ax.replace(/'/g, "\\'")}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all ${
+              active
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-white text-slate-600 border border-slate-200 hover:border-indigo-300"
+            }">
+            ${ax}
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+      document.getElementById("axisHelperHint").textContent =
+        selectedAxis === "ALL" ? "Todos los ejes combinados" : `Enfocado en: ${selectedAxis}`;
+    }
+
+    function selectAxisFilter(axisName) {
+      selectedAxis = axisName;
+      renderAxisFilterPills();
+      updateStartSummaryText();
+    }
+
+    function updateStartSummaryText() {
+      const subjName = SUBJECT_NAMES[selectedSubject];
+      const axisPart = selectedAxis === "ALL" ? "todos los ejes" : `eje "${selectedAxis}"`;
+      document.getElementById("readyToStartSummary").textContent =
+        `Listo para practicar ${subjName} (${currentGrade}° Básico • ${axisPart})`;
+    }
+
+    // =========================================================================
+    // MOTOR DE CUESTIONARIOS (NORMAL 15, SIMCE 20, PDF 20)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz(mode = "normal") {
+      const activeStudent = loadActiveStudent();
+      if (!activeStudent || !activeStudent.name) {
+        openStudentPickerModal();
+        return;
+      }
+
+      quizMode = mode;
+      const targetCount = mode === "simce" ? 20 : 15;
+
+      let pool = getCombinedSubjectPool(currentGrade, selectedSubject);
+      if (selectedSubject === "matematica") {
+        pool = pool.concat(generateDynamicMathQuestions(currentGrade));
+      }
+
+      if (mode !== "simce" && selectedAxis !== "ALL") {
+        const filtered = pool.filter((q) => q.axis === selectedAxis);
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      // Si el pool tiene menos preguntas que el objetivo, completamos sin repetir hasta agotar y luego reciclamos variantes
+      let selectedRaw = [];
+      while (selectedRaw.length < targetCount && pool.length > 0) {
+        selectedRaw = selectedRaw.concat(shuffleArray(pool));
+      }
+      selectedRaw = selectedRaw.slice(0, targetCount);
+
+      currentQuiz = selectedRaw.map((q) => {
+        const correctText = q.options[q.correctIndex ?? 0];
+        const shuffledOpts = shuffleArray(q.options);
+        return {
+          ...q,
+          options: shuffledOpts,
+          correctIndex: shuffledOpts.indexOf(correctText)
+        };
+      });
+
+      currentQuestionIdx = 0;
+      userAnswers = new Array(currentQuiz.length).fill(null);
+
+      document.getElementById("quizBadgeSubject").textContent =
+        `${SUBJECT_NAMES[selectedSubject]} (${currentGrade}° Básico)`;
+      document.getElementById("quizBadgeAxis").textContent =
+        mode === "simce" ? "Ensayo Tipo SIMCE" : selectedAxis === "ALL" ? "Todos los ejes" : selectedAxis;
+      document.getElementById("quizBadgeStudent").textContent =
+        `${activeStudent.name} • ${activeStudent.courseName}`;
+
+      switchView("viewQuiz");
+      renderCurrentQuestion();
+    }
+
+    function startPdfQuiz() {
+      const activeStudent = loadActiveStudent();
+      if (!activeStudent || !activeStudent.name) {
+        openStudentPickerModal();
+        return;
+      }
+      if (pdfExtractedQuestions.length === 0) return;
+
+      quizMode = "pdf";
+      currentQuiz = shuffleArray(pdfExtractedQuestions).slice(0, 20).map((q) => {
+        const correctText = q.options[q.correctIndex];
+        const shuffledOpts = shuffleArray(q.options);
+        return { ...q, options: shuffledOpts, correctIndex: shuffledOpts.indexOf(correctText) };
+      });
+
+      currentQuestionIdx = 0;
+      userAnswers = new Array(currentQuiz.length).fill(null);
+
+      document.getElementById("quizBadgeSubject").textContent = "Libro PDF del Curso";
+      document.getElementById("quizBadgeAxis").textContent = "Comprensión de Lectura";
+      document.getElementById("quizBadgeStudent").textContent = `${activeStudent.name} • ${activeStudent.courseName}`;
+
+      switchView("viewQuiz");
+      renderCurrentQuestion();
+    }
+
+    function retrySameQuiz() {
+      if (quizMode === "pdf") {
+        startPdfQuiz();
+      } else {
+        startQuiz(quizMode);
+      }
+    }
+
+    function renderCurrentQuestion() {
+      const q = currentQuiz[currentQuestionIdx];
+      const total = currentQuiz.length;
+
+      document.getElementById("quizCounterText").textContent = `Pregunta ${currentQuestionIdx + 1} de ${total}`;
+      document.getElementById("quizProgressBar").style.width = `${((currentQuestionIdx + 1) / total) * 100}%`;
+      document.getElementById("quizTopicLabel").textContent = `${q.axis || "General"} • ${q.topic || ""}`;
+      document.getElementById("quizQuestionText").textContent = q.question;
+
+      // Apoyo visual SVG si existe
+      const visualBox = document.getElementById("quizVisualContainer");
+      const svgMarkup = renderVisualAidSvg(q);
+      if (svgMarkup) {
+        visualBox.innerHTML = svgMarkup;
+        visualBox.classList.remove("hidden");
+      } else {
+        visualBox.innerHTML = "";
+        visualBox.classList.add("hidden");
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      const optsContainer = document.getElementById("quizOptionsContainer");
+      optsContainer.innerHTML = q.options
+        .map((opt, idx) => {
+          const isSelected = userAnswers[currentQuestionIdx] === idx;
+          return `
+            <button type="button" onclick="chooseAnswerOption(${idx})"
+              class="option-btn w-full text-left p-4 rounded-2xl border-2 flex items-center gap-3.5 focus:outline-none ${
+                isSelected ? "border-indigo-600 bg-indigo-50/90 shadow-sm" : "border-slate-200 bg-white hover:border-indigo-300"
+              }">
+              <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center font-extrabold text-xs ${
+                isSelected ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"
+              }">${letters[idx]}</span>
+              <span class="text-sm sm:text-base font-bold ${isSelected ? "text-indigo-950" : "text-slate-700"}">${opt}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      document.getElementById("btnPrevQuestion").disabled = currentQuestionIdx === 0;
+      const btnNext = document.getElementById("btnNextQuestion");
+      btnNext.disabled = userAnswers[currentQuestionIdx] === null;
+      btnNext.textContent = currentQuestionIdx === total - 1 ? "Finalizar y ver nota ✓" : "Siguiente →";
+    }
+
+    function chooseAnswerOption(idx) {
+      userAnswers[currentQuestionIdx] = idx;
+      renderCurrentQuestion();
+    }
+
+    function goPrevQuestion() {
+      if (currentQuestionIdx > 0) {
+        currentQuestionIdx--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function goNextQuestion() {
+      if (userAnswers[currentQuestionIdx] === null) return;
+      if (currentQuestionIdx < currentQuiz.length - 1) {
+        currentQuestionIdx++;
+        renderCurrentQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function confirmQuitQuiz() {
+      showMessageBox(
+        "¿Salir del cuestionario?",
+        "Si sales ahora se perderá tu avance actual.",
+        `
+          <button type="button" onclick="closeMessageBox()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Seguir</button>
+          <button type="button" onclick="closeMessageBox(); switchView('viewHome');" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Salir</button>
+        `
+      );
+    }
+
+    // =========================================================================
+    // CÁLCULO DE NOTA CHILENA (1.0 A 7.0 AL 60%) Y RETROALIMENTACIÓN
+    // =========================================================================
+    function computeChileanGrade(correct, total) {
+      const passing = total * 0.6;
+      const raw =
+        correct < passing
+          ? 1.0 + 3.0 * (correct / passing)
+          : 4.0 + 3.0 * ((correct - passing) / (total - passing));
+      return Math.min(7.0, Math.max(1.0, Math.round(raw * 10) / 10));
+    }
+
+    function finishQuiz() {
+      const activeStudent = loadActiveStudent() || { name: "Estudiante", courseName: "Sin curso", grade: currentGrade };
+      const firstName = activeStudent.name.trim().split(/\s+/)[0];
+      const total = currentQuiz.length;
+
+      let correctCount = 0;
+      const axisStats = {};
+
+      currentQuiz.forEach((q, idx) => {
+        const ax = q.axis || "General";
+        if (!axisStats[ax]) axisStats[ax] = { total: 0, correct: 0 };
+        axisStats[ax].total++;
+        if (userAnswers[idx] === q.correctIndex) {
+          correctCount++;
+          axisStats[ax].correct++;
+        }
+      });
+
+      const wrongCount = total - correctCount;
+      const gradeNum = computeChileanGrade(correctCount, total);
+      const gradeStr = gradeNum.toFixed(1);
+
+      const subjName = quizMode === "pdf" ? "Libro PDF" : SUBJECT_NAMES[selectedSubject];
+      const axisLabel = quizMode === "simce" ? "Ensayo SIMCE" : selectedAxis === "ALL" ? "Todos los ejes" : selectedAxis;
+
+      const axisSummaryText = Object.entries(axisStats)
+        .map(([ax, st]) => `${ax}: ${st.correct}/${st.total} (${Math.round((st.correct / st.total) * 100)}%)`)
+        .join(" | ");
+
+      const record = {
+        date: new Date().toLocaleDateString("es-CL", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }),
+        studentName: activeStudent.name,
+        courseName: activeStudent.courseName,
+        gradeLevel: currentGrade,
+        subject: subjName,
+        axisLabel,
+        correct: correctCount,
+        total,
+        grade: gradeStr,
+        axisSummary: axisSummaryText
+      };
+
+      // Guardar localmente (hasta 200 registros para curso completo)
+      try {
+        const hist = loadAllEvaluations();
+        hist.unshift(record);
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(hist.slice(0, 200)));
+      } catch (e) {}
+
+      // Enviar a Google Drive si está configurado
+      sendEvaluationToCloud(record);
+
+      // UI de Resultados
+      document.getElementById("resultHeaderSubtitle").textContent = `${activeStudent.name} (${activeStudent.courseName}) • ${subjName}`;
+      document.getElementById("resultGradeValue").textContent = gradeStr;
+      document.getElementById("resultCorrectCount").textContent = correctCount;
+      document.getElementById("resultWrongCount").textContent = wrongCount;
+      document.getElementById("badgeWrongFilterCount").textContent = wrongCount;
+      document.getElementById("badgeAllFilterCount").textContent = total;
+
+      const circle = document.getElementById("resultGradeCircle");
+      const valEl = document.getElementById("resultGradeValue");
+      const headline = document.getElementById("resultHeadline");
+      const desc = document.getElementById("resultDescription");
+
+      if (gradeNum >= 6.0) {
+        circle.className = "w-32 h-32 rounded-full border-8 border-emerald-200 bg-emerald-50 flex flex-col items-center justify-center";
+        valEl.className = "text-4xl font-black text-emerald-600 mt-0.5";
+        headline.textContent = `¡Felicitaciones, ${firstName}!`;
+        desc.textContent = `Obtuviste ${correctCount} de ${total} correctas. Dominas muy bien estos contenidos.`;
+      } else if (gradeNum >= 4.0) {
+        circle.className = "w-32 h-32 rounded-full border-8 border-sky-200 bg-sky-50 flex flex-col items-center justify-center";
+        valEl.className = "text-4xl font-black text-sky-600 mt-0.5";
+        headline.textContent = `¡Muy bien, ${firstName}!`;
+        desc.textContent = `Lograste ${correctCount} de ${total} correctas. Revisa abajo las explicaciones para seguir subiendo.`;
+      } else {
+        circle.className = "w-32 h-32 rounded-full border-8 border-amber-200 bg-amber-50 flex flex-col items-center justify-center";
+        valEl.className = "text-4xl font-black text-amber-600 mt-0.5";
+        headline.textContent = `¡Buen esfuerzo, ${firstName}!`;
+        desc.textContent = `Conseguiste ${correctCount} de ${total} correctas. Lee las correcciones de abajo para reforzar cada tema.`;
+      }
+
+      // Desglose visual por eje
+      document.getElementById("resultAxisBreakdown").innerHTML =
+        `<p class="text-xs font-extrabold uppercase text-slate-600 mb-1.5">Logro por Eje Temático:</p>` +
+        Object.entries(axisStats)
+          .map(([ax, st]) => {
+            const pct = Math.round((st.correct / st.total) * 100);
+            return `
+              <div class="flex items-center justify-between text-xs py-1">
+                <span class="font-bold text-slate-700">${ax}</span>
+                <span class="font-extrabold ${pct >= 60 ? "text-emerald-700" : "text-amber-700"}">${st.correct}/${st.total} (${pct}%)</span>
+              </div>
+            `;
+          })
+          .join("");
+
+      lastReportSummary =
+        `Reporte Repaso Escolar\nAlumno: ${activeStudent.name} (${activeStudent.courseName})\nAsignatura: ${subjName} (${currentGrade}° Básico)\nNota: ${gradeStr} (${correctCount}/${total} correctas)\nDesglose por eje: ${axisSummaryText}`;
+
+      switchView("viewResults");
+      updateFilterButtons(wrongCount > 0 ? "wrong" : "all");
+    }
+
+    function updateFilterButtons(mode) {
+      const btnWrong = document.getElementById("btnFilterWrong");
+      const btnAll = document.getElementById("btnFilterAll");
+      if (mode === "wrong") {
+        btnWrong.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm";
+        btnAll.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600";
+      } else {
+        btnAll.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm";
+        btnWrong.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600";
+      }
+      renderReviewCards(mode);
+    }
+
+    function renderReviewCards(mode) {
+      const container = document.getElementById("reviewCardsContainer");
+      const letters = ["A", "B", "C", "D"];
+      const activeStudent = loadActiveStudent();
+      const firstName = activeStudent && activeStudent.name ? activeStudent.name.trim().split(/\s+/)[0] : "";
+      let shown = 0;
+
+      const html = currentQuiz
+        .map((q, idx) => {
+          const chosen = userAnswers[idx];
+          const isOk = chosen === q.correctIndex;
+          if (mode === "wrong" && isOk) return "";
+          shown++;
+
+          return `
+            <div class="p-5 rounded-2xl border-2 ${isOk ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"} space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-xs font-extrabold text-slate-500 uppercase">Pregunta ${idx + 1} • ${q.axis || ""}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${isOk ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+                  ${isOk ? "Correcta ✓" : "Por reforzar ✕"}
+                </span>
+              </div>
+              <p class="text-sm sm:text-base font-extrabold text-slate-900">${q.question}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl border ${isOk ? "bg-emerald-100/70 border-emerald-300 text-emerald-950" : "bg-rose-100/70 border-rose-300 text-rose-950"}">
+                  <span class="block font-extrabold uppercase opacity-75">Tu respuesta:</span>
+                  <span class="font-bold">${letters[chosen]}) ${q.options[chosen]}</span>
+                </div>
+                ${
+                  !isOk
+                    ? `<div class="p-3 rounded-xl border bg-emerald-100/80 border-emerald-300 text-emerald-950">
+                        <span class="block font-extrabold uppercase opacity-75">Respuesta correcta:</span>
+                        <span class="font-bold">${letters[q.correctIndex]}) ${q.options[q.correctIndex]}</span>
+                      </div>`
+                    : ""
+                }
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-indigo-100 text-xs sm:text-sm text-slate-700">
+                <strong class="text-indigo-700">Explicación:</strong> ${q.explanation}
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (shown === 0 && mode === "wrong") {
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <p class="text-base font-extrabold text-emerald-800">¡No tuviste errores${firstName ? ", " + firstName : ""}!</p>
+            <p class="text-xs text-emerald-700 mt-1">Presiona "Todas" arriba si deseas repasar cada explicación.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = html;
+      }
+    }
+
+    function sendReportByEmail() {
+      const subject = encodeURIComponent("Reporte de Repaso Escolar");
+      const body = encodeURIComponent(lastReportSummary);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function copyReportToClipboard() {
+      const ta = document.createElement("textarea");
+      ta.value = lastReportSummary;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showMessageBox("Resumen copiado", "El reporte de notas quedó copiado para pegarlo en WhatsApp o correo.");
+    }
+
+    function renderStudentHistory() {
+      const active = loadActiveStudent();
+      const card = document.getElementById("historyCard");
+      const listEl = document.getElementById("historyList");
+      const all = loadAllEvaluations();
+
+      const filtered = active && active.name ? all.filter((e) => e.studentName === active.name) : all.slice(0, 5);
+      if (filtered.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      document.getElementById("historyCardTitle").textContent =
+        active && active.name ? `Últimas evaluaciones de ${active.name}` : "Últimas evaluaciones registradas";
+
+      listEl.innerHTML = filtered
+        .slice(0, 8)
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div>
+              <span class="font-extrabold text-slate-800">${item.subject} (${item.gradeLevel}° Básico)</span>
+              <span class="block text-slate-500">${item.studentName} • ${item.date} • ${item.correct}/${item.total} buenas</span>
+            </div>
+            <span class="px-3 py-1 rounded-xl font-black ${parseFloat(item.grade) >= 4.0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+              Nota ${item.grade}
+            </span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // =========================================================================
+    // LECTOR OFFLINE DE LIBROS PDF (RESUMEN + 20 PREGUNTAS)
+    // =========================================================================
+    async function analyzeSelectedPdf() {
+      const fileInput = document.getElementById("pdfFileInput");
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        showMessageBox("Selecciona un PDF", "Primero elige un archivo PDF desde tu dispositivo.");
+        return;
+      }
+
+      const startPage = Math.max(1, parseInt(document.getElementById("pdfPageStart").value || "1", 10));
+      const endPage = Math.max(startPage, parseInt(document.getElementById("pdfPageEnd").value || "10", 10));
+
+      const statusBox = document.getElementById("pdfStatusBox");
+      statusBox.textContent = "Leyendo páginas del PDF localmente...";
+      statusBox.classList.remove("hidden");
+
+      try {
+        if (window.pdfjsLib) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const maxP = Math.min(endPage, pdfDoc.numPages);
+
+        let fullText = "";
+        for (let p = startPage; p <= maxP; p++) {
+          const page = await pdfDoc.getPage(p);
+          const content = await page.getTextContent();
+          fullText += " " + content.items.map((it) => it.str).join(" ");
+        }
+
+        const cleanText = fullText.replace(/\s+/g, " ").trim();
+        if (cleanText.length < 120) {
+          statusBox.textContent = "Este PDF parece ser una imagen escaneada sin texto seleccionable.";
+          return;
+        }
+
+        buildSummaryAndQuestionsFromText(cleanText, startPage, maxP);
+        statusBox.textContent = `¡Listo! Se analizaron las páginas ${startPage} a ${maxP} (${pdfDoc.numPages} pág. totales).`;
+      } catch (err) {
+        statusBox.textContent = "No se pudo procesar el PDF. Verifica que sea un archivo PDF válido con texto.";
+      }
+    }
+
+    function buildSummaryAndQuestionsFromText(text, pStart, pEnd) {
+      const stopWords = new Set(["para", "como", "pero", "porque", "donde", "cuando", "sobre", "entre", "desde", "hasta", "todos", "todas", "tiene", "tienen", "este", "esta", "estos", "estas", "cada", "también", "puede", "pueden", "serán", "forma", "parte"]);
+      const words = text.toLowerCase().match(/[a-záéíóúñ]{5,}/g) || [];
+      const freq = {};
+      words.forEach((w) => {
+        if (!stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
+      });
+
+      const topKeywords = Object.entries(freq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([w]) => w);
+
+      const sentences = text
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 45 && s.length <= 220);
+
+      const scoredSentences = sentences
+        .map((s) => {
+          const lower = s.toLowerCase();
+          let score = 0;
+          topKeywords.forEach((kw) => {
+            if (lower.includes(kw)) score += 2;
+          });
+          return { sentence: s, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      const bullets = scoredSentences.slice(0, 5).map((item) => item.sentence);
+      document.getElementById("pdfKeywordsBadge").textContent = `Conceptos: ${topKeywords.slice(0, 4).join(", ")}`;
+      document.getElementById("pdfSummaryBullets").innerHTML = bullets.map((b) => `<li>${b}</li>`).join("");
+      document.getElementById("pdfSummaryResult").classList.remove("hidden");
+
+      // Crear 20 preguntas de completación conceptual desde el texto
+      const qs = [];
+      const candidateSentences = scoredSentences.slice(0, 25);
+      candidateSentences.forEach((item) => {
+        if (qs.length >= 20) return;
+        const matchedKw = topKeywords.find((kw) => new RegExp(`\\b${kw}\\b`, "i").test(item.sentence));
+        if (!matchedKw) return;
+
+        const blanked = item.sentence.replace(new RegExp(`\\b${matchedKw}\\b`, "i"), "________");
+        const distractors = shuffleArray(topKeywords.filter((k) => k !== matchedKw)).slice(0, 3);
+        if (distractors.length < 3) return;
+
+        qs.push({
+          axis: `Págs. ${pStart}-${pEnd}`,
+          topic: "Lectura de Texto Escolar",
+          question: `Completa la idea del libro: "${blanked}"`,
+          options: [matchedKw, ...distractors],
+          correctIndex: 0,
+          explanation: `Según el texto del libro: "${item.sentence}"`
+        });
+      });
+
+      pdfExtractedQuestions = qs;
+    }
+
+    // =========================================================================
+    // UTILIDADES GENERALES, DESCARGA Y MODALES
+    // =========================================================================
+    function switchView(viewId) {
+      ["viewHome", "viewQuiz", "viewResults"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(viewId).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showMessageBox(title, body, customButtonsHtml = null) {
+      document.getElementById("msgModalTitle").textContent = title;
+      document.getElementById("msgModalBody").innerHTML = body;
+      document.getElementById("msgModalActions").innerHTML =
+        customButtonsHtml ||
+        `<button type="button" onclick="closeMessageBox()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Entendido</button>`;
+      const modal = document.getElementById("genericMessageModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMessageBox() {
+      const modal = document.getElementById("genericMessageModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function updateOfflineStatus() {
+      const el = document.getElementById("connectionStatus");
+      if (!el) return;
+      if (navigator.onLine) {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Listo sin internet</span>`;
+        el.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
+      } else {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Modo Offline Activo</span>`;
+        el.className = "hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200";
+      }
+    }
+
+    function downloadOfflineHtmlApp() {
+      try {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Repaso_3ro_y_4to_Basico_Aula_y_Casa.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        showMessageBox("Descarga directa", "Puedes guardar esta página desde el menú de tu navegador (Guardar página como...).");
+      }
+    }
+
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("btnOpenStudentPicker").addEventListener("click", openStudentPickerModal);
+      document.getElementById("btnTeacherMode").addEventListener("click", openTeacherPinModal);
+      document.getElementById("teacherPinInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") verifyTeacherPin();
+      });
+
+      refreshActiveStudentUI();
+      setGradeLevel(4);
+      handleSubjectSelection("historia");
+      updateOfflineStatus();
+      flushPendingCloudEvaluations();
+
+      window.addEventListener("online", () => {
+        updateOfflineStatus();
+        flushPendingCloudEvaluations();
+      });
+      window.addEventListener("offline", updateOfflineStatus);
+    });
+  </script>
+</body>
+</html>
